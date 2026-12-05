@@ -14,8 +14,8 @@ Flutter app for Android to control an autogate. The app shows a live RTSP camera
 
 ## Download the APK
 - Open **Releases** on GitHub. Open the `latest` release.
-- Download `GundilAutoGate-arm64.apk` (about 31 MB) for most phones.
-- Download `GundilAutoGate-universal.apk` (about 94 MB) if the arm64 APK does not install.
+- Download `Gundil-AutoGate-arm64.apk` (about 31 MB) for most phones.
+- Download `Gundil-AutoGate-universal.apk` (about 94 MB) if the arm64 APK does not install.
 - All APKs are signed release builds. Each new APK installs as an update.
 - GitHub Actions builds a new APK for each push to `main`.
 - Android 7.0 (API 24) or newer.
