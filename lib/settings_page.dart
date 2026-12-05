@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'gate_icons.dart';
 import 'settings.dart';
 import 'tuya.dart';
 
@@ -12,12 +13,17 @@ class SettingsPage extends StatefulWidget {
   State<SettingsPage> createState() => _SettingsPageState();
 }
 
-class _ButtonFields {
-  _ButtonFields(GateButtonConfig c)
-      : code = TextEditingController(text: c.code),
-        value = TextEditingController(text: c.value),
-        pulse = TextEditingController(text: c.pulseMs.toString());
+/// Edit state of one gate button. The ID and code fields are the source of truth.
+/// Names come from the lists that Tuya returns.
+class _ButtonEdit {
+  _ButtonEdit(this.saved)
+      : deviceId = TextEditingController(text: saved.deviceId),
+        code = TextEditingController(text: saved.code),
+        value = TextEditingController(text: saved.value),
+        pulse = TextEditingController(text: saved.pulseMs.toString());
 
+  final GateButtonConfig saved;
+  final TextEditingController deviceId;
   final TextEditingController code;
   final TextEditingController value;
   final TextEditingController pulse;
@@ -29,18 +35,40 @@ class _SettingsPageState extends State<SettingsPage> {
   late final _rtsp = TextEditingController(text: s.rtspUrl);
   late final _accessId = TextEditingController(text: s.accessId);
   late final _secret = TextEditingController(text: s.accessSecret);
-  late final _deviceId = TextEditingController(text: s.deviceId);
   late bool _forceTcp = s.forceTcp;
   late bool _confirmOpen = s.confirmOpen;
   late String _endpoint = TuyaClient.regions.containsValue(s.endpoint)
       ? s.endpoint
       : TuyaClient.regions.values.first;
-  late final Map<GateAction, _ButtonFields> _buttons = {
-    for (final a in GateAction.values) a: _ButtonFields(s.button(a)),
+  late final Map<GateAction, _ButtonEdit> _buttons = {
+    for (final a in GateAction.values) a: _ButtonEdit(s.button(a)),
   };
+
+  List<TuyaDevice>? _devices;
+  final Map<String, List<TuyaSwitch>> _switches = {};
   bool _showSecret = false;
-  String _testResult = '';
-  bool _testing = false;
+  bool _loading = false;
+  String _message = '';
+
+  @override
+  void initState() {
+    super.initState();
+    if (s.tuyaReady) _loadDevices(save: false);
+  }
+
+  String _deviceName(String id, GateButtonConfig saved) {
+    for (final d in _devices ?? <TuyaDevice>[]) {
+      if (d.id == id) return d.name;
+    }
+    return id == saved.deviceId ? saved.deviceName : '';
+  }
+
+  String _switchName(String deviceId, String code, GateButtonConfig saved) {
+    for (final sw in _switches[deviceId] ?? <TuyaSwitch>[]) {
+      if (sw.code == code) return sw.name;
+    }
+    return deviceId == saved.deviceId && code == saved.code ? saved.switchName : '';
+  }
 
   Future<void> _save() async {
     s.rtspUrl = _rtsp.text;
@@ -48,48 +76,62 @@ class _SettingsPageState extends State<SettingsPage> {
     s.endpoint = _endpoint;
     s.accessId = _accessId.text;
     s.accessSecret = _secret.text;
-    s.deviceId = _deviceId.text;
     s.confirmOpen = _confirmOpen;
     for (final e in _buttons.entries) {
+      final b = e.value;
+      final id = b.deviceId.text.trim();
+      final code = b.code.text.trim();
       await s.saveButton(
         e.key,
         GateButtonConfig(
-          code: e.value.code.text,
-          value: e.value.value.text,
-          pulseMs: int.tryParse(e.value.pulse.text.trim()) ?? 0,
+          deviceId: id,
+          deviceName: _deviceName(id, b.saved),
+          code: code,
+          switchName: _switchName(id, code, b.saved),
+          value: b.value.text,
+          pulseMs: int.tryParse(b.pulse.text.trim()) ?? 0,
         ),
       );
     }
   }
 
-  /// Saves, then reads device info and status so the user can see valid DP codes.
-  Future<void> _test() async {
-    await _save();
+  /// Loads the device list, then the switches of each selected device.
+  Future<void> _loadDevices({bool save = true}) async {
+    if (save) await _save();
     final client = s.tuyaClient();
     if (client == null) {
-      setState(() => _testResult = 'Fill in Access ID, Access Secret and Device ID.');
+      setState(() => _message = 'Fill in Access ID and Access Secret.');
       return;
     }
     setState(() {
-      _testing = true;
-      _testResult = 'Checking device…';
+      _loading = true;
+      _message = 'Loading devices…';
     });
     try {
-      final info = await client.info(s.deviceId);
-      final status = await client.status(s.deviceId);
-      final sb = StringBuffer()
-        ..writeln('Device: ${info['name']}')
-        ..writeln('Online: ${info['online']}')
-        ..writeln()
-        ..writeln('Device DP codes:');
-      for (final dp in status) {
-        sb.writeln('• ${dp['code']} = ${dp['value']}');
+      final devices = await client.listDevices();
+      devices.sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+      _devices = devices;
+      _message = devices.isEmpty
+          ? 'No devices. Link your Smart Life account to the Tuya Cloud project.'
+          : '${devices.length} devices found.';
+      for (final id in _buttons.values.map((b) => b.deviceId.text.trim()).toSet()) {
+        if (id.isNotEmpty) await _loadSwitches(id, client);
       }
-      _testResult = sb.toString();
     } catch (e) {
-      _testResult = 'Failed: $e';
+      _message = 'Failed: $e';
     }
-    if (mounted) setState(() => _testing = false);
+    if (mounted) setState(() => _loading = false);
+  }
+
+  Future<void> _loadSwitches(String deviceId, [TuyaClient? client]) async {
+    client ??= s.tuyaClient();
+    if (client == null || _switches.containsKey(deviceId)) return;
+    try {
+      final list = await client.listSwitches(deviceId);
+      if (mounted) setState(() => _switches[deviceId] = list);
+    } catch (e) {
+      if (mounted) setState(() => _message = 'Switch list failed: $e');
+    }
   }
 
   @override
@@ -145,10 +187,19 @@ class _SettingsPageState extends State<SettingsPage> {
               ),
             ),
           ),
-          TextField(
-            controller: _deviceId,
-            decoration: const InputDecoration(labelText: 'Device ID'),
+          const SizedBox(height: 12),
+          OutlinedButton.icon(
+            onPressed: _loading ? null : _loadDevices,
+            icon: _loading
+                ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                : const Icon(Icons.cloud_download),
+            label: const Text('Load devices'),
           ),
+          if (_message.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: SelectableText(_message, style: TextStyle(color: Colors.grey.shade400)),
+            ),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
             title: const Text('Ask before a gate button sends'),
@@ -157,61 +208,121 @@ class _SettingsPageState extends State<SettingsPage> {
           ),
           header('Gate buttons'),
           Text(
-            'DP code: for example switch_1. Leave the code empty to hide the button. '
-            'Value: true, false, a number or text. '
-            'Pulse (ms): send false after this time. 0 = no pulse.',
+            'Select the device and the switch for each button. '
+            'Select "None" to hide the button. '
+            'Pulse (ms): send off after this time. 0 = no pulse.',
             style: TextStyle(color: Colors.grey.shade400, fontSize: 13),
           ),
-          for (final e in _buttons.entries) ...[
-            const SizedBox(height: 12),
-            Text(e.key.label, style: const TextStyle(fontWeight: FontWeight.bold)),
-            Row(
+          for (final e in _buttons.entries) _buttonCard(e.key, e.value),
+          const SizedBox(height: 24),
+          FilledButton(
+            onPressed: () async {
+              await _save();
+              if (context.mounted) Navigator.pop(context);
+            },
+            child: const Text('Save'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buttonCard(GateAction a, _ButtonEdit b) {
+    final id = b.deviceId.text.trim();
+    final code = b.code.text.trim();
+
+    // Device items: the loaded list, plus the saved device if the list does not have it.
+    final devItems = <DropdownMenuItem<String>>[
+      for (final d in _devices ?? <TuyaDevice>[])
+        DropdownMenuItem(
+          value: d.id,
+          child: Row(children: [
+            Icon(Icons.circle, size: 10, color: d.online ? Colors.green : Colors.grey),
+            const SizedBox(width: 8),
+            Flexible(child: Text(d.name, overflow: TextOverflow.ellipsis)),
+          ]),
+        ),
+    ];
+    if (id.isNotEmpty && !devItems.any((i) => i.value == id)) {
+      final name = _deviceName(id, b.saved);
+      devItems.add(DropdownMenuItem(value: id, child: Text(name.isNotEmpty ? name : id)));
+    }
+
+    // Switch items: "None", the switches of the device, plus the saved switch.
+    final swItems = <DropdownMenuItem<String>>[
+      const DropdownMenuItem(value: '', child: Text('None (hide button)')),
+      for (final sw in _switches[id] ?? <TuyaSwitch>[])
+        DropdownMenuItem(value: sw.code, child: Text(sw.name == sw.code ? sw.code : '${sw.name}  (${sw.code})')),
+    ];
+    if (code.isNotEmpty && !swItems.any((i) => i.value == code)) {
+      final name = _switchName(id, code, b.saved);
+      swItems.add(DropdownMenuItem(value: code, child: Text(name.isNotEmpty ? '$name  ($code)' : code)));
+    }
+
+    return Card(
+      margin: const EdgeInsets.only(top: 12),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(children: [
+              GateIcon(isDouble: a == GateAction.doubleGate, width: 48),
+              const SizedBox(width: 12),
+              Text(a.label, style: const TextStyle(fontWeight: FontWeight.bold)),
+            ]),
+            DropdownButtonFormField<String>(
+              key: ValueKey('dev-${a.key}-$id-${devItems.length}'),
+              initialValue: id.isEmpty ? null : id,
+              isExpanded: true,
+              decoration: const InputDecoration(labelText: 'Device'),
+              hint: Text(_devices == null ? 'Tap "Load devices"' : 'Select a device'),
+              items: devItems,
+              onChanged: (v) {
+                if (v == null || v == id) return;
+                setState(() {
+                  b.deviceId.text = v;
+                  b.code.text = '';
+                });
+                _loadSwitches(v);
+              },
+            ),
+            DropdownButtonFormField<String>(
+              key: ValueKey('sw-${a.key}-$id-$code-${swItems.length}'),
+              initialValue: code,
+              isExpanded: true,
+              decoration: const InputDecoration(labelText: 'Switch'),
+              items: swItems,
+              onChanged: (v) => setState(() => b.code.text = v ?? ''),
+            ),
+            TextField(
+              controller: b.pulse,
+              keyboardType: TextInputType.number,
+              decoration: const InputDecoration(labelText: 'Pulse (ms)'),
+            ),
+            ExpansionTile(
+              tilePadding: EdgeInsets.zero,
+              title: const Text('Advanced', style: TextStyle(fontSize: 14)),
               children: [
-                Expanded(
-                    flex: 3,
-                    child: TextField(
-                        controller: e.value.code,
-                        decoration: const InputDecoration(labelText: 'DP code'))),
-                const SizedBox(width: 8),
-                Expanded(
-                    flex: 2,
-                    child: TextField(
-                        controller: e.value.value,
-                        decoration: const InputDecoration(labelText: 'Value'))),
-                const SizedBox(width: 8),
-                Expanded(
-                    flex: 2,
-                    child: TextField(
-                        controller: e.value.pulse,
-                        keyboardType: TextInputType.number,
-                        decoration: const InputDecoration(labelText: 'Pulse (ms)'))),
+                TextField(
+                  controller: b.deviceId,
+                  decoration: const InputDecoration(labelText: 'Device ID'),
+                  onChanged: (_) => setState(() {}),
+                ),
+                TextField(
+                  controller: b.code,
+                  decoration: const InputDecoration(labelText: 'DP code (for example switch_1)'),
+                  onChanged: (_) => setState(() {}),
+                ),
+                TextField(
+                  controller: b.value,
+                  decoration: const InputDecoration(labelText: 'Value (true, false, number or text)'),
+                ),
+                const SizedBox(height: 12),
               ],
             ),
           ],
-          const SizedBox(height: 24),
-          Row(
-            children: [
-              Expanded(
-                child: OutlinedButton(
-                  onPressed: _testing ? null : _test,
-                  child: const Text('Test connection'),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: FilledButton(
-                  onPressed: () async {
-                    await _save();
-                    if (context.mounted) Navigator.pop(context);
-                  },
-                  child: const Text('Save'),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          SelectableText(_testResult),
-        ],
+        ),
       ),
     );
   }

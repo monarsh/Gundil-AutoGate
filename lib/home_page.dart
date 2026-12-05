@@ -163,19 +163,20 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     final client = _tuya;
     if (client == null) return _toast('Smart Life is not set. Open Settings.');
     final cfg = s.button(a);
+    if (!cfg.ready) return _toast('${a.label} has no switch. Open Settings.');
     setState(() {
       _busy = a;
-      _gateStatus = 'Sending: ${a.label}…';
+      _gateStatus = 'Sending: ${cfg.displayDevice} / ${cfg.displaySwitch}…';
     });
     try {
       final value = TuyaClient.parseValue(cfg.value);
-      await client.sendCommand(s.deviceId, cfg.code, value);
+      await client.sendCommand(cfg.deviceId, cfg.code, value);
       // Pulse: release a boolean relay after the set time.
       if (value == true && cfg.pulseMs > 0) {
         await Future.delayed(Duration(milliseconds: cfg.pulseMs));
-        await client.sendCommand(s.deviceId, cfg.code, false);
+        await client.sendCommand(cfg.deviceId, cfg.code, false);
       }
-      _setGateStatus('Command sent: ${a.label}');
+      _setGateStatus('Sent: ${cfg.displayDevice} / ${cfg.displaySwitch}');
     } catch (e) {
       _setGateStatus('Failed: $e');
     } finally {
@@ -186,14 +187,25 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
   Future<void> _refreshDevice() async {
     final client = _tuya;
     if (client == null) return _setGateStatus('Smart Life is not set. Open Settings.');
-    _setGateStatus('Checking device…');
-    try {
-      final info = await client.info(s.deviceId);
-      final name = info['name'] ?? s.deviceId;
-      _setGateStatus(info['online'] == true ? '$name: online' : '$name: offline');
-    } catch (e) {
-      _setGateStatus('Failed: $e');
+    // Check each device the gate buttons use, once.
+    final devices = <String, String>{};
+    for (final a in GateAction.values) {
+      final c = s.button(a);
+      if (c.ready) devices[c.deviceId] = c.displayDevice;
     }
+    if (devices.isEmpty) return _setGateStatus('No switch selected. Open Settings.');
+    _setGateStatus('Checking device…');
+    final lines = <String>[];
+    for (final e in devices.entries) {
+      try {
+        final info = await client.info(e.key);
+        final name = e.value.isNotEmpty ? e.value : (info['name'] ?? e.key);
+        lines.add(info['online'] == true ? '$name: online' : '$name: offline');
+      } catch (err) {
+        lines.add('${e.value}: $err');
+      }
+    }
+    _setGateStatus(lines.join('\n'));
   }
 
   void _setGateStatus(String t) {
@@ -313,6 +325,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
       GateAction.singleGate: Color(0xFF30A46C),
     };
     final visible = GateAction.values.where((a) => s.button(a).code.isNotEmpty).toList();
+    final configs = {for (final a in visible) a: s.button(a)};
 
     return ListView(
       padding: const EdgeInsets.all(16),
@@ -346,7 +359,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                 onPressed: _busy == null ? () => _onGatePressed(a) : null,
                 // Symbol only, no text. The label is for screen readers.
                 child: Semantics(
-                  label: a.label,
+                  label: '${a.label}: ${configs[a]!.displaySwitch}',
                   child: _busy == a
                       ? const SizedBox(
                           width: 40,

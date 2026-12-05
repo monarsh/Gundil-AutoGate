@@ -24,13 +24,29 @@ extension GateActionLabel on GateAction {
       };
 }
 
-/// One gate button: a Tuya data point (DP) code, the value to send, and an optional pulse.
+/// One gate button: a Tuya device, one switch (DP code) on it, the value to send,
+/// and an optional pulse. Names are shown to the user. IDs and codes are sent to Tuya.
 class GateButtonConfig {
-  GateButtonConfig({required this.code, required this.value, required this.pulseMs});
+  GateButtonConfig({
+    required this.deviceId,
+    required this.deviceName,
+    required this.code,
+    required this.switchName,
+    required this.value,
+    required this.pulseMs,
+  });
 
+  String deviceId;
+  String deviceName;
   String code;
+  String switchName;
   String value;
   int pulseMs;
+
+  bool get ready => deviceId.isNotEmpty && code.isNotEmpty;
+
+  String get displayDevice => deviceName.isNotEmpty ? deviceName : deviceId;
+  String get displaySwitch => switchName.isNotEmpty ? switchName : code;
 }
 
 class AppSettings {
@@ -56,22 +72,28 @@ class AppSettings {
   String get accessSecret => _sp.getString('tuya_access_secret') ?? '';
   set accessSecret(String v) => _sp.setString('tuya_access_secret', v.trim());
 
-  String get deviceId => _sp.getString('tuya_device_id') ?? '';
-  set deviceId(String v) => _sp.setString('tuya_device_id', v.trim());
+  /// Old single Device ID (before per-button devices). Used as a default only.
+  String get _legacyDeviceId => _sp.getString('tuya_device_id') ?? '';
 
   bool get confirmOpen => _sp.getBool('confirm_open') ?? false;
   set confirmOpen(bool v) => _sp.setBool('confirm_open', v);
 
-  bool get tuyaReady => accessId.isNotEmpty && accessSecret.isNotEmpty && deviceId.isNotEmpty;
+  bool get tuyaReady => accessId.isNotEmpty && accessSecret.isNotEmpty;
 
   GateButtonConfig button(GateAction a) => GateButtonConfig(
+        deviceId: _sp.getString('btn_${a.key}_device_id') ?? _legacyDeviceId,
+        deviceName: _sp.getString('btn_${a.key}_device_name') ?? '',
         code: _sp.getString('btn_${a.key}_code') ?? a.defaultCode,
+        switchName: _sp.getString('btn_${a.key}_switch_name') ?? '',
         value: _sp.getString('btn_${a.key}_value') ?? 'true',
         pulseMs: _sp.getInt('btn_${a.key}_pulse') ?? 1000,
       );
 
   Future<void> saveButton(GateAction a, GateButtonConfig c) async {
+    await _sp.setString('btn_${a.key}_device_id', c.deviceId.trim());
+    await _sp.setString('btn_${a.key}_device_name', c.deviceName.trim());
     await _sp.setString('btn_${a.key}_code', c.code.trim());
+    await _sp.setString('btn_${a.key}_switch_name', c.switchName.trim());
     await _sp.setString('btn_${a.key}_value', c.value.trim().isEmpty ? 'true' : c.value.trim());
     await _sp.setInt('btn_${a.key}_pulse', c.pulseMs);
   }

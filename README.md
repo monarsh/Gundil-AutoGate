@@ -7,14 +7,15 @@ Flutter app for Android to control an autogate. The app shows a live RTSP camera
 ## Features
 - Live RTSP video (media_kit / libmpv). Automatic reconnect when the stream drops.
 - 2 gate buttons, as on the gate remote. Each button shows the remote symbol only, no text.
-  - Button A: double gate (both leaves). Default DP `switch_1`.
-  - Button B: single gate (one leaf). Default DP `switch_2`.
+  - Button A: double gate (both leaves).
+  - Button B: single gate (one leaf).
+- Select the Smart Life device and switch by name. Each button can use a different device.
 - Each button sends one Tuya DP code. Example: `switch_1`.
 - Pulse mode: the app sends `true`, then `false` after the set time.
 - Snapshot from the video. Snapshots go to the `AutoGate` album.
 - Fullscreen (landscape). Double-tap or Back to exit.
 - Optional confirmation before a gate button sends.
-- Smart Life device status: online or offline.
+- Smart Life device status: online or offline, for each device the buttons use.
 
 ## Download the APK
 - Open **Releases** on GitHub. Open the `latest` release.
@@ -40,11 +41,14 @@ The app uses the Tuya Cloud OpenAPI. You need a free Cloud project on the Tuya I
 3. Select "Smart Home". Select the data center of your Smart Life account.
 4. Copy the **Access ID** and **Access Secret** from the Overview tab.
 5. Go to **Devices > Link App Account**. Scan the QR code with the Smart Life app.
-6. Copy the **Device ID** of the gate switch.
-7. Make sure the "IoT Core" API service is active in the project.
-8. In AutoGate, enter the data center, Access ID, Access Secret and Device ID.
-9. Tap **Test connection**. The app shows the DP codes of the device.
-10. Enter a DP code for each button. Leave the code empty to hide the button.
+6. Make sure the "IoT Core" API service is active in the project.
+7. In AutoGate, open Settings. Enter the data center, Access ID and Access Secret.
+8. Tap **Load devices**. The app loads your devices by name.
+9. For each gate button, select the **Device** and the **Switch** by name.
+10. Select "None" to hide a button. Tap **Save**.
+
+Switch names come from the Smart Life app. Rename a switch channel in Smart Life to change its name here.
+If the lists do not load, open **Advanced** and enter the Device ID and DP code by hand.
 
 Common errors:
 - `1004 sign invalid`: wrong Access Secret.
@@ -53,12 +57,10 @@ Common errors:
 - Device not found: wrong data center. Try another data center.
 
 ## Button examples
-| Switch type | Button A (double gate) | Button B (single gate) |
+| Gate controller | Button A (double gate) | Button B (single gate) |
 |---|---|---|
-| 2-channel switch (RF remote) | `switch_1` / `true` / 1000 | `switch_2` / `true` / 1000 |
-| 1-channel switch (single push) | `switch_1` / `true` / 1000 | empty |
-
-Format: DP code / value / pulse (ms).
+| 2-channel switch | Device "Gate", switch "Switch 1", pulse 1000 | Device "Gate", switch "Switch 2", pulse 1000 |
+| 1-channel switch | Device "Gate", switch "Switch 1", pulse 1000 | None |
 
 ## Build
 1. Install Flutter (stable) and the Android SDK.

@@ -1,6 +1,17 @@
 # Handover
 
 ## Change log
+### 2026-12-05 (Tuya device and switch by name)
+- Settings: tap "Load devices", then select the device and switch by name for each button.
+- Each button stores its own device (ID and name) and switch (DP code and name).
+- Device list: `GET /v2.0/cloud/thing/device`. Fallback: `GET /v1.0/iot-01/associated-users/devices`.
+- Switch list: Boolean functions from `GET /v1.0/devices/{id}/functions`, or Boolean DPs from status.
+- Switch names: `GET /v1.0/devices/{id}/multiple-names` (names set in Smart Life). Fallback: function name.
+- "Advanced" keeps manual Device ID, DP code and value.
+- The old single Device ID is used as the default device for both buttons.
+- Remove the "Test connection" button. "Load devices" does the same check.
+- Status line shows the device name and switch name.
+
 ### 2026-12-05 (new logo and icon)
 - New logo: white double gate with amber signal arcs on a blue-to-teal gradient.
 - New launcher icons: normal, round and adaptive (Android 8+), with a monochrome layer (Android 13+).
@@ -49,6 +60,7 @@
 ## Current status
 - Signed release APK builds (local build verified with apksigner).
 - Not tested on a real phone, camera or Tuya switch.
+- The device and switch list APIs are not tested with a real Tuya project.
 
 ## Technical notes
 - Signing key: `android/app/autogate.keystore`, password `autogate`. The key is in the repo so every build can update the app.
