@@ -1,6 +1,12 @@
 # Handover
 
 ## Change log
+### 2026-12-05 (Button A and Button B)
+- Match the gate remote: Button A = double gate (left), Button B = single gate (right).
+- Remove the button text. Each button shows a gate symbol only (`lib/gate_icons.dart`).
+- Default DP codes: Button A `switch_1`, Button B `switch_2`.
+- New storage keys `a` and `b`. Enter the button settings again after the update.
+
 ### 2026-12-05 (Single gate and Double gate)
 - Rename Open to "Single gate" (`switch_1`). Rename Close to "Double gate" (`switch_2`).
 - New icons: door for Single gate, sliding door for Double gate.

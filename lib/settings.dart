@@ -2,24 +2,25 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'tuya.dart';
 
-/// Gate button keys. The order is the order on the home screen.
-enum GateAction { singleGate, doubleGate }
+/// Gate buttons, as on the gate remote. The order is the order on the home screen.
+/// Button A: double gate. Button B: single gate.
+enum GateAction { doubleGate, singleGate }
 
 extension GateActionLabel on GateAction {
   String get label => switch (this) {
-        GateAction.singleGate => 'Single gate',
-        GateAction.doubleGate => 'Double gate',
+        GateAction.doubleGate => 'Button A (double gate)',
+        GateAction.singleGate => 'Button B (single gate)',
       };
 
   String get defaultCode => switch (this) {
-        GateAction.singleGate => 'switch_1',
-        GateAction.doubleGate => 'switch_2',
+        GateAction.doubleGate => 'switch_1',
+        GateAction.singleGate => 'switch_2',
       };
 
-  /// Storage key. Kept from the old Open/Close names so saved settings stay.
+  /// Storage key.
   String get key => switch (this) {
-        GateAction.singleGate => 'open',
-        GateAction.doubleGate => 'close',
+        GateAction.doubleGate => 'a',
+        GateAction.singleGate => 'b',
       };
 }
 

@@ -6,6 +6,7 @@ import 'package:gal/gal.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:media_kit_video/media_kit_video.dart';
 
+import 'gate_icons.dart';
 import 'settings.dart';
 import 'settings_page.dart';
 import 'tuya.dart';
@@ -299,12 +300,8 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
 
   Widget _buildControls() {
     const colors = {
-      GateAction.singleGate: Color(0xFF30A46C),
       GateAction.doubleGate: Color(0xFF2F7DF6),
-    };
-    const icons = {
-      GateAction.singleGate: Icons.door_front_door,
-      GateAction.doubleGate: Icons.door_sliding,
+      GateAction.singleGate: Color(0xFF30A46C),
     };
     final visible = GateAction.values.where((a) => s.button(a).code.isNotEmpty).toList();
 
@@ -338,18 +335,15 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                 ),
                 onPressed: _busy == null ? () => _onGatePressed(a) : null,
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    _busy == a
-                        ? const SizedBox(
-                            width: 36,
-                            height: 36,
-                            child: CircularProgressIndicator(color: Colors.white))
-                        : Icon(icons[a], size: 40),
-                    const SizedBox(height: 4),
-                    Text(a.label, style: const TextStyle(fontSize: 16)),
-                  ],
+                // Symbol only, no text. The label is for screen readers.
+                child: Semantics(
+                  label: a.label,
+                  child: _busy == a
+                      ? const SizedBox(
+                          width: 40,
+                          height: 40,
+                          child: CircularProgressIndicator(color: Colors.white))
+                      : GateIcon(isDouble: a == GateAction.doubleGate, width: 130),
                 ),
               ),
           ],
