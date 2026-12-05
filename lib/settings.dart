@@ -3,21 +3,17 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'tuya.dart';
 
 /// Gate button keys. The order is the order on the home screen.
-enum GateAction { open, close, lock, stop }
+enum GateAction { open, close }
 
 extension GateActionLabel on GateAction {
   String get label => switch (this) {
         GateAction.open => 'Open',
         GateAction.close => 'Close',
-        GateAction.lock => 'Lock',
-        GateAction.stop => 'Stop',
       };
 
   String get defaultCode => switch (this) {
         GateAction.open => 'switch_1',
         GateAction.close => 'switch_2',
-        GateAction.stop => 'switch_3',
-        GateAction.lock => 'switch_4',
       };
 }
 

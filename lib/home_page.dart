@@ -301,14 +301,10 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     const colors = {
       GateAction.open: Color(0xFF30A46C),
       GateAction.close: Color(0xFF2F7DF6),
-      GateAction.lock: Color(0xFFF5A524),
-      GateAction.stop: Color(0xFFE5484D),
     };
     const icons = {
       GateAction.open: Icons.keyboard_arrow_up,
       GateAction.close: Icons.keyboard_arrow_down,
-      GateAction.lock: Icons.lock,
-      GateAction.stop: Icons.pause,
     };
     final visible = GateAction.values.where((a) => s.button(a).code.isNotEmpty).toList();
 
@@ -332,7 +328,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
           physics: const NeverScrollableScrollPhysics(),
           mainAxisSpacing: 12,
           crossAxisSpacing: 12,
-          childAspectRatio: 1.8,
+          childAspectRatio: 1.3,
           children: [
             for (final a in visible)
               FilledButton(

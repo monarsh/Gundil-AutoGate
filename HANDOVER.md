@@ -1,6 +1,10 @@
 # Handover
 
 ## Change log
+### 2026-12-05 (remove Lock and Stop)
+- Remove the Lock and Stop buttons. The app has 2 gate buttons: Open (`switch_1`) and Close (`switch_2`).
+- Old saved settings for Lock and Stop are ignored.
+
 ### 2026-12-05 (APK file names)
 - Rename APK files: `Gundil-AutoGate-arm64.apk` and `Gundil-AutoGate-universal.apk`.
 
