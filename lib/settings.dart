@@ -3,17 +3,23 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'tuya.dart';
 
 /// Gate button keys. The order is the order on the home screen.
-enum GateAction { open, close }
+enum GateAction { singleGate, doubleGate }
 
 extension GateActionLabel on GateAction {
   String get label => switch (this) {
-        GateAction.open => 'Open',
-        GateAction.close => 'Close',
+        GateAction.singleGate => 'Single gate',
+        GateAction.doubleGate => 'Double gate',
       };
 
   String get defaultCode => switch (this) {
-        GateAction.open => 'switch_1',
-        GateAction.close => 'switch_2',
+        GateAction.singleGate => 'switch_1',
+        GateAction.doubleGate => 'switch_2',
+      };
+
+  /// Storage key. Kept from the old Open/Close names so saved settings stay.
+  String get key => switch (this) {
+        GateAction.singleGate => 'open',
+        GateAction.doubleGate => 'close',
       };
 }
 
@@ -58,15 +64,15 @@ class AppSettings {
   bool get tuyaReady => accessId.isNotEmpty && accessSecret.isNotEmpty && deviceId.isNotEmpty;
 
   GateButtonConfig button(GateAction a) => GateButtonConfig(
-        code: _sp.getString('btn_${a.name}_code') ?? a.defaultCode,
-        value: _sp.getString('btn_${a.name}_value') ?? 'true',
-        pulseMs: _sp.getInt('btn_${a.name}_pulse') ?? 1000,
+        code: _sp.getString('btn_${a.key}_code') ?? a.defaultCode,
+        value: _sp.getString('btn_${a.key}_value') ?? 'true',
+        pulseMs: _sp.getInt('btn_${a.key}_pulse') ?? 1000,
       );
 
   Future<void> saveButton(GateAction a, GateButtonConfig c) async {
-    await _sp.setString('btn_${a.name}_code', c.code.trim());
-    await _sp.setString('btn_${a.name}_value', c.value.trim().isEmpty ? 'true' : c.value.trim());
-    await _sp.setInt('btn_${a.name}_pulse', c.pulseMs);
+    await _sp.setString('btn_${a.key}_code', c.code.trim());
+    await _sp.setString('btn_${a.key}_value', c.value.trim().isEmpty ? 'true' : c.value.trim());
+    await _sp.setInt('btn_${a.key}_pulse', c.pulseMs);
   }
 
   TuyaClient? tuyaClient() =>

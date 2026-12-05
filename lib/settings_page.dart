@@ -151,7 +151,7 @@ class _SettingsPageState extends State<SettingsPage> {
           ),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
-            title: const Text('Ask before opening'),
+            title: const Text('Ask before a gate button sends'),
             value: _confirmOpen,
             onChanged: (v) => setState(() => _confirmOpen = v),
           ),

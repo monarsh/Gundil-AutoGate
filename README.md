@@ -4,12 +4,12 @@ Flutter app for Android to control an autogate. The app shows a live RTSP camera
 
 ## Features
 - Live RTSP video (media_kit / libmpv). Automatic reconnect when the stream drops.
-- 2 gate buttons: Open and Close.
+- 2 gate buttons: Single gate and Double gate.
 - Each button sends one Tuya DP code. Example: `switch_1`.
 - Pulse mode: the app sends `true`, then `false` after the set time.
 - Snapshot from the video. Snapshots go to the `AutoGate` album.
 - Fullscreen (landscape). Double-tap or Back to exit.
-- Optional confirmation before the gate opens.
+- Optional confirmation before a gate button sends.
 - Smart Life device status: online or offline.
 
 ## Download the APK
@@ -49,7 +49,7 @@ Common errors:
 - Device not found: wrong data center. Try another data center.
 
 ## Button examples
-| Switch type | Open | Close |
+| Switch type | Single gate | Double gate |
 |---|---|---|
 | 2-channel switch (RF remote) | `switch_1` / `true` / 1000 | `switch_2` / `true` / 1000 |
 | 1-channel switch (single push) | `switch_1` / `true` / 1000 | empty |

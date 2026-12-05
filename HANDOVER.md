@@ -1,6 +1,12 @@
 # Handover
 
 ## Change log
+### 2026-12-05 (Single gate and Double gate)
+- Rename Open to "Single gate" (`switch_1`). Rename Close to "Double gate" (`switch_2`).
+- New icons: door for Single gate, sliding door for Double gate.
+- The confirmation setting now applies to both gate buttons.
+- Storage keys stay `open` and `close`, so saved settings stay.
+
 ### 2026-12-05 (remove Lock and Stop)
 - Remove the Lock and Stop buttons. The app has 2 gate buttons: Open (`switch_1`) and Close (`switch_2`).
 - Old saved settings for Lock and Stop are ignored.

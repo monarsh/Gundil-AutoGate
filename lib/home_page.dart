@@ -142,11 +142,11 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
 
   Future<void> _onGatePressed(GateAction a) async {
     HapticFeedback.mediumImpact();
-    if (a == GateAction.open && s.confirmOpen) {
+    if (s.confirmOpen) {
       final ok = await showDialog<bool>(
         context: context,
         builder: (c) => AlertDialog(
-          content: const Text('Open the gate now?'),
+          content: Text('Press ${a.label} now?'),
           actions: [
             TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('No')),
             FilledButton(onPressed: () => Navigator.pop(c, true), child: const Text('Yes')),
@@ -299,12 +299,12 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
 
   Widget _buildControls() {
     const colors = {
-      GateAction.open: Color(0xFF30A46C),
-      GateAction.close: Color(0xFF2F7DF6),
+      GateAction.singleGate: Color(0xFF30A46C),
+      GateAction.doubleGate: Color(0xFF2F7DF6),
     };
     const icons = {
-      GateAction.open: Icons.keyboard_arrow_up,
-      GateAction.close: Icons.keyboard_arrow_down,
+      GateAction.singleGate: Icons.door_front_door,
+      GateAction.doubleGate: Icons.door_sliding,
     };
     final visible = GateAction.values.where((a) => s.button(a).code.isNotEmpty).toList();
 
