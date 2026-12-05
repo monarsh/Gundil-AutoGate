@@ -1,6 +1,9 @@
 # Handover
 
 ## Change log
+### 2026-12-05 (button colour)
+- Both gate buttons use a blue background (`#2F7DF6`). Button B was green.
+
 ### 2026-12-05 (Tuya device and switch by name)
 - Settings: tap "Load devices", then select the device and switch by name for each button.
 - Each button stores its own device (ID and name) and switch (DP code and name).

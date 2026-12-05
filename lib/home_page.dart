@@ -320,10 +320,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
   }
 
   Widget _buildControls() {
-    const colors = {
-      GateAction.doubleGate: Color(0xFF2F7DF6),
-      GateAction.singleGate: Color(0xFF30A46C),
-    };
+    const buttonColor = Color(0xFF2F7DF6); // Blue for both gate buttons.
     final visible = GateAction.values.where((a) => s.button(a).code.isNotEmpty).toList();
     final configs = {for (final a in visible) a: s.button(a)};
 
@@ -352,7 +349,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
             for (final a in visible)
               FilledButton(
                 style: FilledButton.styleFrom(
-                  backgroundColor: colors[a],
+                  backgroundColor: buttonColor,
                   foregroundColor: Colors.white,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                 ),

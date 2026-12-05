@@ -6,7 +6,7 @@ Flutter app for Android to control an autogate. The app shows a live RTSP camera
 
 ## Features
 - Live RTSP video (media_kit / libmpv). Automatic reconnect when the stream drops.
-- 2 gate buttons, as on the gate remote. Each button shows the remote symbol only, no text.
+- 2 gate buttons, as on the gate remote. Each button shows the remote symbol only, no text. Both buttons are blue.
   - Button A: double gate (both leaves).
   - Button B: single gate (one leaf).
 - Select the Smart Life device and switch by name. Each button can use a different device.
