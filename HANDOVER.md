@@ -1,32 +1,34 @@
 # Handover
 
-## Log perubahan
-### 2026-12-05 (v1.0.0)
-- Tambah app Android Kotlin `com.gundil.autogate`.
-- Tambah video RTSP dengan Media3 ExoPlayer. Pilihan TCP. Sambung semula setiap 3 saat bila ralat.
-- Tambah klien Tuya Cloud OpenAPI. Token disimpan dalam memori dan diperbaharui automatik.
-- Tambah 4 butang pagar dengan kod DP, nilai dan denyut boleh ubah.
-- Tambah skrin Tetapan dengan butang "Uji sambungan".
-- Tambah ambil gambar, skrin penuh dan pengesahan buka.
-- Tambah GitHub Actions untuk bina APK dan terbit ke release `latest`.
+## Change log
+### 2026-12-05 (v1.0.0, Flutter)
+- Replace the native Kotlin app with a Flutter app. Same features. Same application ID `com.gundil.autogate`. Same signing key.
+- Use media_kit (libmpv) for RTSP. Settings: `rtsp-transport` tcp/udp, `cache=no`, `network-timeout=8`.
+- Port the Tuya Cloud OpenAPI client to Dart (`http`, `crypto`).
+- Save snapshots with `gal` to the `AutoGate` album.
+- Change the app text and documents to English.
+- Change the CI workflow to build with Flutter.
+
+### 2026-12-05 (v1.0.0, Kotlin)
+- Add native Android app with RTSP video and Tuya control. Replaced by Flutter on the same day.
 
 ### 2026-12-05
-- Tambah `CLAUDE.md` dengan peraturan jawapan STE dan aliran kerja git.
-- Tambah `README.md` dan `HANDOVER.md`.
+- Add `CLAUDE.md`, `README.md` and `HANDOVER.md`.
 
-## Status semasa
-- APK berjaya dibina (release, ditandatangani).
-- Belum diuji pada telefon sebenar, kamera sebenar atau suis Tuya sebenar.
+## Current status
+- Release APK builds.
+- Not tested on a real phone, camera or Tuya switch.
 
-## Nota teknikal
-- Kunci tandatangan: `app/autogate.keystore`, kata laluan `autogate`. Kunci ini dalam repo supaya setiap binaan boleh kemas kini app.
-- Jika repo jadi awam, tukar kunci dan simpan dalam GitHub Secrets.
-- Tetapan (termasuk Access Secret) disimpan dalam SharedPreferences biasa.
-- Kawalan Tuya perlukan internet. Tiada kawalan LAN tempatan.
-- minSdk 26, targetSdk 35. AGP 8.7.3, Kotlin 2.0.21, Gradle 8.14.3.
+## Technical notes
+- Signing key: `android/app/autogate.keystore`, password `autogate`. The key is in the repo so every build can update the app.
+- If the repo becomes public, replace the key and keep it in GitHub Secrets.
+- Settings (including Access Secret) are in SharedPreferences, not encrypted.
+- Tuya control needs internet. No local LAN control.
+- Flutter 3.50.2, Dart 3.14.2.
+- The video stops when the app goes to the background and starts again on resume.
 
-## Langkah seterusnya
-- Uji pada telefon dengan kamera dan suis sebenar.
-- Pertimbang kawalan LAN Tuya (tanpa cloud) jika internet tidak stabil.
-- Pertimbang widget skrin utama untuk buka pagar.
-- Pertimbang sokongan beberapa kamera.
+## Next steps
+- Test on a phone with a real camera and switch.
+- Consider Tuya local LAN control (no cloud) for unstable internet.
+- Consider a home screen widget to open the gate.
+- Consider support for more than one camera.

@@ -1,15 +1,16 @@
-# Peraturan Kerja Claude
+# Claude Work Rules
 
-## Gaya jawapan (Simplified Technical English)
-1. Jawapan dulu. Kemudian sebab. Kemudian langkah.
-2. Muat dalam satu skrin. Maksimum 15 baris.
-3. Satu idea satu ayat. Maksimum 20 perkataan.
-4. Guna ayat aktif. Tulis langkah sebagai arahan.
-5. Satu perkataan untuk satu maksud. Tiada sinonim.
-6. Tiada mukadimah, peribahasa atau ayat kosong.
-7. Jangan ulang soalan pengguna.
+## Reply style (Simplified Technical English)
+Reply language: English.
+1. Answer first. Then reason. Then steps.
+2. Fit in one screen. Maximum 15 lines.
+3. One idea per sentence. Maximum 20 words.
+4. Use active voice. Write steps as commands.
+5. One word for one meaning. No synonyms.
+6. No preamble, idioms or empty sentences.
+7. Do not repeat the user's question.
 
-## Aliran kerja git
-1. Untuk setiap pembaikan dan perubahan, kemas kini `README.md` dan `HANDOVER.md` dulu.
-2. Commit perubahan.
-3. Push ke branch `main`.
+## Git workflow
+1. For every fix and change, update `README.md` and `HANDOVER.md` first.
+2. Commit the change.
+3. Push to the `main` branch.
