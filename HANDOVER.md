@@ -1,6 +1,13 @@
 # Handover
 
 ## Change log
+### 2026-12-05 (new logo and icon)
+- New logo: white double gate with amber signal arcs on a blue-to-teal gradient.
+- New launcher icons: normal, round and adaptive (Android 8+), with a monochrome layer (Android 13+).
+- New splash: dark blue background with the app icon.
+- The app bar shows the logo next to the app name.
+- Icons were drawn as SVG and rendered to PNG with Chromium (Playwright).
+
 ### 2026-12-05 (Button A and Button B)
 - Match the gate remote: Button A = double gate (left), Button B = single gate (right).
 - Remove the button text. Each button shows a gate symbol only (`lib/gate_icons.dart`).

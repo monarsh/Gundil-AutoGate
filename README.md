@@ -1,5 +1,7 @@
 # Gundil AutoGate
 
+<img src="assets/logo.png" width="128" alt="Gundil AutoGate logo">
+
 Flutter app for Android to control an autogate. The app shows a live RTSP camera view. The app sends gate commands to a Smart Life (Tuya) switch.
 
 ## Features
@@ -70,6 +72,8 @@ Format: DP code / value / pulse (ms).
 - `lib/main.dart`: app start and theme.
 - `lib/home_page.dart`: video, gate buttons, fullscreen, snapshot.
 - `lib/gate_icons.dart`: gate symbols for Button A and Button B.
+- `assets/logo.png`: app logo (1024 px).
+- `android/app/src/main/res/mipmap-*`: launcher icons (normal, round, adaptive).
 - `lib/settings_page.dart`: settings screen and connection test.
 - `lib/settings.dart`: stored settings (SharedPreferences).
 - `lib/tuya.dart`: Tuya Cloud OpenAPI client (HMAC-SHA256 signature).

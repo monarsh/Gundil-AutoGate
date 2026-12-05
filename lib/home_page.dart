@@ -230,7 +230,16 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     }
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Gundil AutoGate'),
+        title: Row(
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: Image.asset('assets/logo.png', width: 34, height: 34),
+            ),
+            const SizedBox(width: 10),
+            const Text('Gundil AutoGate', style: TextStyle(fontWeight: FontWeight.bold)),
+          ],
+        ),
         actions: [
           IconButton(
               tooltip: 'Settings', icon: const Icon(Icons.settings), onPressed: _openSettings),
