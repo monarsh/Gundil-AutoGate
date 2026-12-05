@@ -1,6 +1,11 @@
 # Handover
 
 ## Change log
+### 2026-12-05 (v1.0.0, signed release APK)
+- Build signed release APKs: arm64 (31 MB) and universal (94 MB).
+- Signer: `CN=Gundil AutoGate`, SHA-256 `bb485a04114db4f7e1970763f1e3d974bd8f3b0ef1dcc16ce2b15414745f3a74`.
+- CI publishes `GundilAutoGate-arm64.apk` and `GundilAutoGate-universal.apk` to the `latest` release.
+
 ### 2026-12-05 (v1.0.0, Flutter)
 - Replace the native Kotlin app with a Flutter app. Same features. Same application ID `com.gundil.autogate`. Same signing key.
 - Use media_kit (libmpv) for RTSP. Settings: `rtsp-transport` tcp/udp, `cache=no`, `network-timeout=8`.
@@ -16,7 +21,7 @@
 - Add `CLAUDE.md`, `README.md` and `HANDOVER.md`.
 
 ## Current status
-- Release APK builds.
+- Signed release APK builds (local build verified with apksigner).
 - Not tested on a real phone, camera or Tuya switch.
 
 ## Technical notes

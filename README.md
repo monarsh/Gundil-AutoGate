@@ -13,7 +13,10 @@ Flutter app for Android to control an autogate. The app shows a live RTSP camera
 - Smart Life device status: online or offline.
 
 ## Download the APK
-- Open **Releases** on GitHub. Download `GundilAutoGate.apk` from the `latest` release.
+- Open **Releases** on GitHub. Open the `latest` release.
+- Download `GundilAutoGate-arm64.apk` (about 31 MB) for most phones.
+- Download `GundilAutoGate-universal.apk` (about 94 MB) if the arm64 APK does not install.
+- All APKs are signed release builds. Each new APK installs as an update.
 - GitHub Actions builds a new APK for each push to `main`.
 - Android 7.0 (API 24) or newer.
 
@@ -56,8 +59,10 @@ Format: DP code / value / pulse (ms).
 ## Build
 1. Install Flutter (stable) and the Android SDK.
 2. Run `flutter pub get`.
-3. Run `flutter build apk --release`.
-4. The APK is at `build/app/outputs/flutter-apk/app-release.apk`.
+3. Run `flutter build apk --release --split-per-abi` for small APKs (one per CPU type).
+4. Run `flutter build apk --release` for one universal APK.
+5. The APKs are in `build/app/outputs/flutter-apk/`.
+6. Check the signature: `apksigner verify --print-certs <apk>`.
 
 ## Code structure
 - `lib/main.dart`: app start and theme.
