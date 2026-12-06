@@ -1,6 +1,11 @@
 # Handover
 
 ## Change log
+### 2026-12-06 (remove old tag `latest`)
+- All phones run 1.0.17 or newer. Delete the release and tag `latest`.
+- CI no longer updates the tag `latest`.
+- Apps 1.0.13 to 1.0.16 can no longer self-update. Install a new APK by hand on those phones.
+
 ### 2026-12-06 (version tags)
 - CI makes one GitHub release per build, with tag `v1.0.<run number>` and generated release notes.
 - The versioned release is marked Latest. The tag points to the built commit.

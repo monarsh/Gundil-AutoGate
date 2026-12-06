@@ -39,7 +39,6 @@ CI sets the version: build number = GitHub run number, version name = `1.0.<run 
 ## Releases
 - Each CI build makes a release with tag `v1.0.<run number>`, release notes and the APKs.
 - That release is marked **Latest**. The app reads updates from `releases/latest/download/`.
-- CI also updates the old tag `latest`, so apps 1.0.13 to 1.0.16 can still update.
 - Start a release by hand: GitHub > Actions > Build APK > **Run workflow**.
 - GitHub Actions builds a new APK for each push to `main`.
 - Android 7.0 (API 24) or newer.
