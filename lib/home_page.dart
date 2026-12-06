@@ -13,9 +13,18 @@ import 'tuya.dart';
 import 'updater.dart';
 
 class HomePage extends StatefulWidget {
-  const HomePage({super.key, required this.settings});
+  const HomePage({super.key, required this.settings, this.demoVideo, this.demoStatus});
 
   final AppSettings settings;
+
+  /// Demo mode for README screenshots: show this widget instead of the camera.
+  /// No player, no Tuya calls and no update checks.
+  @visibleForTesting
+  final Widget? demoVideo;
+
+  /// Demo mode: the gate status text.
+  @visibleForTesting
+  final String? demoStatus;
 
   @override
   State<HomePage> createState() => _HomePageState();
@@ -37,9 +46,15 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
 
   AppSettings get s => widget.settings;
 
+  bool get _demo => widget.demoVideo != null;
+
   @override
   void initState() {
     super.initState();
+    if (_demo) {
+      _gateStatus = widget.demoStatus ?? '';
+      return;
+    }
     WidgetsBinding.instance.addObserver(this);
     _subs.add(
       _player.stream.width.listen((w) {
@@ -66,6 +81,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
 
   @override
   void dispose() {
+    if (_demo) return super.dispose();
     WidgetsBinding.instance.removeObserver(this);
     _retry?.cancel();
     _updateTimer?.cancel();
@@ -349,11 +365,12 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          Video(
-            controller: _video,
-            controls: NoVideoControls,
-            fit: BoxFit.contain,
-          ),
+          widget.demoVideo ??
+              Video(
+                controller: _video,
+                controls: NoVideoControls,
+                fit: BoxFit.contain,
+              ),
           if (!_videoReady && _videoStatus != null)
             Center(
               child: Column(

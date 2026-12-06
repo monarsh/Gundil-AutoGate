@@ -12,9 +12,12 @@ Future<void> main() async {
 }
 
 class AutoGateApp extends StatelessWidget {
-  const AutoGateApp({super.key, required this.settings});
+  const AutoGateApp({super.key, required this.settings, this.home});
 
   final AppSettings settings;
+
+  /// Other home screen (README screenshots).
+  final Widget? home;
 
   @override
   Widget build(BuildContext context) {
@@ -27,7 +30,7 @@ class AutoGateApp extends StatelessWidget {
         colorSchemeSeed: const Color(0xFF2F7DF6),
         scaffoldBackgroundColor: const Color(0xFF121418),
       ),
-      home: HomePage(settings: settings),
+      home: home ?? HomePage(settings: settings),
     );
   }
 }

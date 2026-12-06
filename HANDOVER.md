@@ -1,6 +1,13 @@
 # Handover
 
 ## Change log
+### 2026-12-06 (README screenshots)
+- Add portrait and landscape screenshots to `README.md` (`docs/screenshots/`).
+- Screenshots use a fake RTSP camera image (`test_screenshots/fake_cam.png`, drawn as SVG, rendered with Chromium).
+- `test_screenshots/readme_screenshots_test.dart` renders the screens with Roboto and Material Icons from the Flutter SDK.
+- `HomePage` has a demo mode (`demoVideo`, `demoStatus`) for screenshots only. Demo mode makes no player, Tuya or update calls.
+- CI does not run `test_screenshots/`. Font rendering differs between machines.
+
 ### 2026-12-06 (import and export settings)
 - Settings > Backup: Export to file, Import from file, Copy, Paste.
 - Format: JSON `{"app": "gundil-autogate", "format": 1, "exported": ..., "settings": {...}}`. `settings` holds all SharedPreferences keys.

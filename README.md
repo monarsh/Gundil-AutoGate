@@ -4,6 +4,15 @@
 
 Flutter app for Android to control an autogate. The app shows a live RTSP camera view. The app sends gate commands to a Smart Life (Tuya) switch.
 
+## Screenshots
+The camera image is a fake RTSP feed for the screenshots.
+
+| Portrait (phone) | Landscape (car head unit) |
+|---|---|
+| <img src="docs/screenshots/portrait.png" width="280" alt="Portrait mode"> | <img src="docs/screenshots/landscape.png" width="520" alt="Landscape mode"> |
+
+Make new screenshots: run `flutter test --update-goldens test_screenshots/`.
+
 ## Features
 - Live RTSP video (media_kit / libmpv). Automatic reconnect when the stream drops.
 - 2 gate buttons, as on the gate remote. Each button shows the remote symbol only, no text. Both buttons are blue.
@@ -108,6 +117,8 @@ Common errors:
 - `lib/settings_page.dart`: settings screen and connection test.
 - `lib/settings.dart`: stored settings (SharedPreferences), import and export.
 - `test/settings_backup_test.dart`: export and import test.
+- `test_screenshots/`: README screenshot test and the fake camera image (`fake_cam.png`).
+- `docs/screenshots/`: README screenshots.
 - `lib/updater.dart`: self-update from the latest GitHub release.
 - `lib/tuya.dart`: Tuya Cloud OpenAPI client (HMAC-SHA256 signature).
 - `android/`: Android project. Signing key: `android/app/autogate.keystore`.
