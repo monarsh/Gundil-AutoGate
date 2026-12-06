@@ -7,6 +7,7 @@
 - `test_screenshots/readme_screenshots_test.dart` renders the screens with Roboto and Material Icons from the Flutter SDK.
 - `HomePage` has a demo mode (`demoVideo`, `demoStatus`) for screenshots only. Demo mode makes no player, Tuya or update calls.
 - CI does not run `test_screenshots/`. Font rendering differs between machines.
+- The analyzer does not see `test_screenshots/` as a test folder. The file ignores `invalid_use_of_visible_for_testing_member`.
 
 ### 2026-12-06 (import and export settings)
 - Settings > Backup: Export to file, Import from file, Copy, Paste.

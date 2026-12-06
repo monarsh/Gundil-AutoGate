@@ -1,3 +1,4 @@
+// ignore_for_file: invalid_use_of_visible_for_testing_member
 // Renders the README screenshots with a fake RTSP camera image.
 // Run: flutter test --update-goldens test_screenshots/
 // Output: docs/screenshots/*.png
