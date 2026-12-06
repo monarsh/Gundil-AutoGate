@@ -41,13 +41,19 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _subs.add(_player.stream.width.listen((w) {
-      if ((w ?? 0) > 0 && !_videoReady) setState(() => _videoReady = true);
-    }));
-    _subs.add(_player.stream.error.listen((e) => _scheduleRetry('Camera error: $e')));
-    _subs.add(_player.stream.completed.listen((done) {
-      if (done) _scheduleRetry('Stream ended. Retrying…');
-    }));
+    _subs.add(
+      _player.stream.width.listen((w) {
+        if ((w ?? 0) > 0 && !_videoReady) setState(() => _videoReady = true);
+      }),
+    );
+    _subs.add(
+      _player.stream.error.listen((e) => _scheduleRetry('Camera error: $e')),
+    );
+    _subs.add(
+      _player.stream.completed.listen((done) {
+        if (done) _scheduleRetry('Stream ended. Retrying…');
+      }),
+    );
     _applySettings();
     // Check GitHub for a new release after the first frame, then every hour.
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -131,7 +137,8 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     try {
       final bytes = await _player.screenshot();
       if (bytes == null) return _toast('Snapshot failed.');
-      if (!await Gal.hasPermission(toAlbum: true)) await Gal.requestPermission(toAlbum: true);
+      if (!await Gal.hasPermission(toAlbum: true))
+        await Gal.requestPermission(toAlbum: true);
       await Gal.putImageBytes(bytes, album: 'AutoGate');
       _toast('Snapshot saved to the AutoGate album.');
     } catch (e) {
@@ -143,8 +150,10 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     setState(() => _fullscreen = on);
     if (on) {
       SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
-      SystemChrome.setPreferredOrientations(
-          [DeviceOrientation.landscapeLeft, DeviceOrientation.landscapeRight]);
+      SystemChrome.setPreferredOrientations([
+        DeviceOrientation.landscapeLeft,
+        DeviceOrientation.landscapeRight,
+      ]);
     } else {
       SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
       SystemChrome.setPreferredOrientations([]);
@@ -161,8 +170,14 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
         builder: (c) => AlertDialog(
           content: Text('Press ${a.label} now?'),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('No')),
-            FilledButton(onPressed: () => Navigator.pop(c, true), child: const Text('Yes')),
+            TextButton(
+              onPressed: () => Navigator.pop(c, false),
+              child: const Text('No'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(c, true),
+              child: const Text('Yes'),
+            ),
           ],
         ),
       );
@@ -198,14 +213,16 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
 
   Future<void> _refreshDevice() async {
     final client = _tuya;
-    if (client == null) return _setGateStatus('Smart Life is not set. Open Settings.');
+    if (client == null)
+      return _setGateStatus('Smart Life is not set. Open Settings.');
     // Check each device the gate buttons use, once.
     final devices = <String, String>{};
     for (final a in GateAction.values) {
       final c = s.button(a);
       if (c.ready) devices[c.deviceId] = c.displayDevice;
     }
-    if (devices.isEmpty) return _setGateStatus('No switch selected. Open Settings.');
+    if (devices.isEmpty)
+      return _setGateStatus('No switch selected. Open Settings.');
     _setGateStatus('Checking device…');
     final lines = <String>[];
     for (final e in devices.entries) {
@@ -233,7 +250,9 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
 
   Future<void> _openSettings() async {
     await Navigator.push(
-        context, MaterialPageRoute(builder: (_) => SettingsPage(settings: s)));
+      context,
+      MaterialPageRoute(builder: (_) => SettingsPage(settings: s)),
+    );
     _applySettings();
   }
 
@@ -248,39 +267,78 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
         onPopInvokedWithResult: (didPop, _) => _setFullscreen(false),
         child: Scaffold(
           backgroundColor: Colors.black,
-          body: GestureDetector(onDoubleTap: () => _setFullscreen(false), child: video),
+          body: GestureDetector(
+            onDoubleTap: () => _setFullscreen(false),
+            child: video,
+          ),
         ),
       );
     }
+    final landscape =
+        MediaQuery.orientationOf(context) == Orientation.landscape;
     return Scaffold(
       appBar: AppBar(
+        // Smaller bar in landscape: car screens are short (for example 1024 x 600).
+        toolbarHeight: landscape ? 44 : null,
         title: Row(
           children: [
             ClipRRect(
               borderRadius: BorderRadius.circular(8),
-              child: Image.asset('assets/logo.png', width: 34, height: 34),
+              child: Image.asset(
+                'assets/logo.png',
+                width: landscape ? 28 : 34,
+                height: landscape ? 28 : 34,
+              ),
             ),
             const SizedBox(width: 10),
-            const Text('Gundil AutoGate', style: TextStyle(fontWeight: FontWeight.bold)),
+            const Text(
+              'Gundil AutoGate',
+              style: TextStyle(fontWeight: FontWeight.bold),
+            ),
           ],
         ),
         actions: [
           IconButton(
-              tooltip: 'Check for update',
-              icon: const Icon(Icons.system_update),
-              onPressed: () => Updater.check(context, silent: false)),
+            tooltip: 'Check for update',
+            icon: const Icon(Icons.system_update),
+            onPressed: () => Updater.check(context, silent: false),
+          ),
           IconButton(
-              tooltip: 'Settings', icon: const Icon(Icons.settings), onPressed: _openSettings),
+            tooltip: 'Settings',
+            icon: const Icon(Icons.settings),
+            onPressed: _openSettings,
+          ),
         ],
       ),
       body: SafeArea(
-        child: Column(
-          children: [
-            AspectRatio(aspectRatio: 16 / 9, child: video),
-            _buildVideoToolbar(),
-            Expanded(child: _buildControls()),
-          ],
-        ),
+        child: landscape
+            // Landscape: video on the left, gate buttons on the right.
+            ? Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      children: [
+                        Expanded(child: video),
+                        _buildVideoToolbar(),
+                      ],
+                    ),
+                  ),
+                  SizedBox(
+                    width: (MediaQuery.sizeOf(context).width * 0.3).clamp(
+                      200.0,
+                      360.0,
+                    ),
+                    child: _buildSideControls(),
+                  ),
+                ],
+              )
+            : Column(
+                children: [
+                  AspectRatio(aspectRatio: 16 / 9, child: video),
+                  _buildVideoToolbar(),
+                  Expanded(child: _buildControls()),
+                ],
+              ),
       ),
     );
   }
@@ -291,7 +349,11 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          Video(controller: _video, controls: NoVideoControls, fit: BoxFit.contain),
+          Video(
+            controller: _video,
+            controls: NoVideoControls,
+            fit: BoxFit.contain,
+          ),
           if (!_videoReady && _videoStatus != null)
             Center(
               child: Column(
@@ -318,41 +380,83 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
       child: Row(
         children: [
           Expanded(
-              child: IconButton(
-                  tooltip: 'Snapshot',
-                  icon: const Icon(Icons.photo_camera),
-                  onPressed: _snapshot)),
+            child: IconButton(
+              tooltip: 'Snapshot',
+              icon: const Icon(Icons.photo_camera),
+              onPressed: _snapshot,
+            ),
+          ),
           Expanded(
-              child: IconButton(
-                  tooltip: 'Reconnect', icon: const Icon(Icons.refresh), onPressed: _startVideo)),
+            child: IconButton(
+              tooltip: 'Reconnect',
+              icon: const Icon(Icons.refresh),
+              onPressed: _startVideo,
+            ),
+          ),
           Expanded(
-              child: IconButton(
-                  tooltip: 'Fullscreen',
-                  icon: const Icon(Icons.fullscreen),
-                  onPressed: () => _setFullscreen(true))),
+            child: IconButton(
+              tooltip: 'Fullscreen',
+              icon: const Icon(Icons.fullscreen),
+              onPressed: () => _setFullscreen(true),
+            ),
+          ),
         ],
       ),
     );
   }
 
-  Widget _buildControls() {
-    const buttonColor = Color(0xFF2F7DF6); // Blue for both gate buttons.
-    final visible = GateAction.values.where((a) => s.button(a).code.isNotEmpty).toList();
-    final configs = {for (final a in visible) a: s.button(a)};
+  Widget _statusRow({int? maxLines}) => Row(
+    children: [
+      Expanded(
+        child: Text(
+          _gateStatus,
+          maxLines: maxLines,
+          overflow: maxLines == null ? null : TextOverflow.ellipsis,
+          style: TextStyle(color: Colors.grey.shade400),
+        ),
+      ),
+      IconButton(
+        tooltip: 'Check device',
+        icon: const Icon(Icons.sync),
+        onPressed: _refreshDevice,
+      ),
+    ],
+  );
 
+  List<GateAction> get _visibleButtons =>
+      GateAction.values.where((a) => s.button(a).code.isNotEmpty).toList();
+
+  Widget _gateButton(GateAction a, double iconWidth) {
+    const buttonColor = Color(0xFF2F7DF6); // Blue for both gate buttons.
+    final cfg = s.button(a);
+    return FilledButton(
+      style: FilledButton.styleFrom(
+        backgroundColor: buttonColor,
+        foregroundColor: Colors.white,
+        padding: const EdgeInsets.all(8),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      ),
+      onPressed: _busy == null ? () => _onGatePressed(a) : null,
+      // Symbol only, no text. The label is for screen readers.
+      child: Semantics(
+        label: '${a.label}: ${cfg.displaySwitch}',
+        child: _busy == a
+            ? const SizedBox(
+                width: 40,
+                height: 40,
+                child: CircularProgressIndicator(color: Colors.white),
+              )
+            : GateIcon(isDouble: a == GateAction.doubleGate, width: iconWidth),
+      ),
+    );
+  }
+
+  /// Portrait: status, then the buttons side by side.
+  Widget _buildControls() {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        Row(
-          children: [
-            Expanded(
-                child: Text(_gateStatus, style: TextStyle(color: Colors.grey.shade400))),
-            IconButton(
-                tooltip: 'Check device',
-                icon: const Icon(Icons.sync),
-                onPressed: _refreshDevice),
-          ],
-        ),
+        _statusRow(),
         const SizedBox(height: 8),
         GridView.count(
           crossAxisCount: 2,
@@ -361,29 +465,41 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
           mainAxisSpacing: 12,
           crossAxisSpacing: 12,
           childAspectRatio: 1.3,
-          children: [
-            for (final a in visible)
-              FilledButton(
-                style: FilledButton.styleFrom(
-                  backgroundColor: buttonColor,
-                  foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                ),
-                onPressed: _busy == null ? () => _onGatePressed(a) : null,
-                // Symbol only, no text. The label is for screen readers.
-                child: Semantics(
-                  label: '${a.label}: ${configs[a]!.displaySwitch}',
-                  child: _busy == a
-                      ? const SizedBox(
-                          width: 40,
-                          height: 40,
-                          child: CircularProgressIndicator(color: Colors.white))
-                      : GateIcon(isDouble: a == GateAction.doubleGate, width: 130),
-                ),
-              ),
-          ],
+          children: [for (final a in _visibleButtons) _gateButton(a, 130)],
         ),
       ],
+    );
+  }
+
+  /// Landscape (car head unit): status, then the buttons stacked, filling the side panel.
+  Widget _buildSideControls() {
+    final buttons = _visibleButtons;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
+      child: Column(
+        children: [
+          _statusRow(maxLines: 2),
+          for (var i = 0; i < buttons.length; i++) ...[
+            if (i > 0) const SizedBox(height: 12),
+            Expanded(
+              child: LayoutBuilder(
+                builder: (_, c) => SizedBox(
+                  width: double.infinity,
+                  child: _gateButton(
+                    buttons[i],
+                    // Keep the symbol inside the button (symbol height = 0.6 x width).
+                    [
+                      c.maxWidth * 0.7,
+                      (c.maxHeight - 16) / 0.6 * 0.8,
+                      170.0,
+                    ].reduce((x, y) => x < y ? x : y),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
     );
   }
 }

@@ -3,7 +3,12 @@ import 'package:flutter/widgets.dart';
 /// Gate symbols drawn like the labels on the gate remote.
 /// Button A: double gate (both leaves). Button B: single gate (one leaf).
 class GateIcon extends StatelessWidget {
-  const GateIcon({super.key, required this.isDouble, this.width = 120, this.color = const Color(0xFFFFFFFF)});
+  const GateIcon({
+    super.key,
+    required this.isDouble,
+    this.width = 120,
+    this.color = const Color(0xFFFFFFFF),
+  });
 
   final bool isDouble;
   final double width;
@@ -11,9 +16,9 @@ class GateIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => CustomPaint(
-        size: Size(width, width * 0.6),
-        painter: _GatePainter(isDouble: isDouble, color: color),
-      );
+    size: Size(width, width * 0.6),
+    painter: _GatePainter(isDouble: isDouble, color: color),
+  );
 }
 
 class _GatePainter extends CustomPainter {
@@ -57,16 +62,21 @@ class _GatePainter extends CustomPainter {
       const top0 = Offset(26, 50), top1 = Offset(86, 30);
       const bot0 = Offset(26, 112), bot1 = Offset(86, 94);
       canvas.drawPath(
-          Path()
-            ..moveTo(top0.dx, top0.dy)
-            ..lineTo(top1.dx, top1.dy)
-            ..lineTo(bot1.dx, bot1.dy)
-            ..lineTo(bot0.dx, bot0.dy)
-            ..close(),
-          p);
+        Path()
+          ..moveTo(top0.dx, top0.dy)
+          ..lineTo(top1.dx, top1.dy)
+          ..lineTo(bot1.dx, bot1.dy)
+          ..lineTo(bot0.dx, bot0.dy)
+          ..close(),
+        p,
+      );
       for (var i = 1; i < 4; i++) {
         final t = i / 4;
-        canvas.drawLine(Offset.lerp(top0, top1, t)!, Offset.lerp(bot0, bot1, t)!, p);
+        canvas.drawLine(
+          Offset.lerp(top0, top1, t)!,
+          Offset.lerp(bot0, bot1, t)!,
+          p,
+        );
       }
       // Closed leaf.
       _leaf(canvas, p, 102, 52, 174, 110);
@@ -82,5 +92,6 @@ class _GatePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_GatePainter old) => old.isDouble != isDouble || old.color != color;
+  bool shouldRepaint(_GatePainter old) =>
+      old.isDouble != isDouble || old.color != color;
 }

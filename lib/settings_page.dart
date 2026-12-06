@@ -19,10 +19,10 @@ class SettingsPage extends StatefulWidget {
 /// Names come from the lists that Tuya returns.
 class _ButtonEdit {
   _ButtonEdit(this.saved)
-      : deviceId = TextEditingController(text: saved.deviceId),
-        code = TextEditingController(text: saved.code),
-        value = TextEditingController(text: saved.value),
-        pulse = TextEditingController(text: saved.pulseMs.toString());
+    : deviceId = TextEditingController(text: saved.deviceId),
+      code = TextEditingController(text: saved.code),
+      value = TextEditingController(text: saved.value),
+      pulse = TextEditingController(text: saved.pulseMs.toString());
 
   final GateButtonConfig saved;
   final TextEditingController deviceId;
@@ -69,7 +69,9 @@ class _SettingsPageState extends State<SettingsPage> {
     for (final sw in _switches[deviceId] ?? <TuyaSwitch>[]) {
       if (sw.code == code) return sw.name;
     }
-    return deviceId == saved.deviceId && code == saved.code ? saved.switchName : '';
+    return deviceId == saved.deviceId && code == saved.code
+        ? saved.switchName
+        : '';
   }
 
   Future<void> _save() async {
@@ -111,12 +113,15 @@ class _SettingsPageState extends State<SettingsPage> {
     });
     try {
       final devices = await client.listDevices();
-      devices.sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+      devices.sort(
+        (a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()),
+      );
       _devices = devices;
       _message = devices.isEmpty
           ? 'No devices. Link your Smart Life account to the Tuya Cloud project.'
           : '${devices.length} devices found.';
-      for (final id in _buttons.values.map((b) => b.deviceId.text.trim()).toSet()) {
+      for (final id
+          in _buttons.values.map((b) => b.deviceId.text.trim()).toSet()) {
         if (id.isNotEmpty) await _loadSwitches(id, client);
       }
     } catch (e) {
@@ -140,105 +145,131 @@ class _SettingsPageState extends State<SettingsPage> {
   Widget build(BuildContext context) {
     final accent = Theme.of(context).colorScheme.primary;
     Widget header(String t) => Padding(
-          padding: const EdgeInsets.only(top: 24, bottom: 8),
-          child: Text(t, style: TextStyle(color: accent, fontSize: 16, fontWeight: FontWeight.bold)),
-        );
+      padding: const EdgeInsets.only(top: 24, bottom: 8),
+      child: Text(
+        t,
+        style: TextStyle(
+          color: accent,
+          fontSize: 16,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
+    );
 
     return Scaffold(
       appBar: AppBar(title: const Text('Settings')),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
-        children: [
-          header('RTSP camera'),
-          TextField(
-            controller: _rtsp,
-            keyboardType: TextInputType.url,
-            decoration: const InputDecoration(
-              labelText: 'RTSP URL',
-              hintText: 'rtsp://user:pass@192.168.1.10:554/stream1',
-            ),
-          ),
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            title: const Text('Use TCP (more stable)'),
-            value: _forceTcp,
-            onChanged: (v) => setState(() => _forceTcp = v),
-          ),
-          header('Smart Life (Tuya Cloud)'),
-          DropdownButtonFormField<String>(
-            initialValue: _endpoint,
-            decoration: const InputDecoration(labelText: 'Data center'),
-            items: [
-              for (final e in TuyaClient.regions.entries)
-                DropdownMenuItem(value: e.value, child: Text(e.key)),
-            ],
-            onChanged: (v) => setState(() => _endpoint = v ?? _endpoint),
-          ),
-          TextField(
-            controller: _accessId,
-            decoration: const InputDecoration(labelText: 'Access ID / Client ID'),
-          ),
-          TextField(
-            controller: _secret,
-            obscureText: !_showSecret,
-            decoration: InputDecoration(
-              labelText: 'Access Secret / Client Secret',
-              suffixIcon: IconButton(
-                icon: Icon(_showSecret ? Icons.visibility_off : Icons.visibility),
-                onPressed: () => setState(() => _showSecret = !_showSecret),
+      // Keep the form readable on wide screens (car head units, tablets).
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 720),
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
+            children: [
+              header('RTSP camera'),
+              TextField(
+                controller: _rtsp,
+                keyboardType: TextInputType.url,
+                decoration: const InputDecoration(
+                  labelText: 'RTSP URL',
+                  hintText: 'rtsp://user:pass@192.168.1.10:554/stream1',
+                ),
               ),
-            ),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: const Text('Use TCP (more stable)'),
+                value: _forceTcp,
+                onChanged: (v) => setState(() => _forceTcp = v),
+              ),
+              header('Smart Life (Tuya Cloud)'),
+              DropdownButtonFormField<String>(
+                initialValue: _endpoint,
+                decoration: const InputDecoration(labelText: 'Data center'),
+                items: [
+                  for (final e in TuyaClient.regions.entries)
+                    DropdownMenuItem(value: e.value, child: Text(e.key)),
+                ],
+                onChanged: (v) => setState(() => _endpoint = v ?? _endpoint),
+              ),
+              TextField(
+                controller: _accessId,
+                decoration: const InputDecoration(
+                  labelText: 'Access ID / Client ID',
+                ),
+              ),
+              TextField(
+                controller: _secret,
+                obscureText: !_showSecret,
+                decoration: InputDecoration(
+                  labelText: 'Access Secret / Client Secret',
+                  suffixIcon: IconButton(
+                    icon: Icon(
+                      _showSecret ? Icons.visibility_off : Icons.visibility,
+                    ),
+                    onPressed: () => setState(() => _showSecret = !_showSecret),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+              OutlinedButton.icon(
+                onPressed: _loading ? null : _loadDevices,
+                icon: _loading
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.cloud_download),
+                label: const Text('Load devices'),
+              ),
+              if (_message.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: SelectableText(
+                    _message,
+                    style: TextStyle(color: Colors.grey.shade400),
+                  ),
+                ),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: const Text('Ask before a gate button sends'),
+                value: _confirmOpen,
+                onChanged: (v) => setState(() => _confirmOpen = v),
+              ),
+              header('Gate buttons'),
+              Text(
+                'Select the device and the switch for each button. '
+                'Select "None" to hide the button. '
+                'Pulse (ms): send off after this time. 0 = no pulse.',
+                style: TextStyle(color: Colors.grey.shade400, fontSize: 13),
+              ),
+              for (final e in _buttons.entries) _buttonCard(e.key, e.value),
+              header('App update'),
+              FutureBuilder<PackageInfo>(
+                future: PackageInfo.fromPlatform(),
+                builder: (_, snap) => Text(
+                  snap.hasData
+                      ? 'Version ${snap.data!.version} (build ${snap.data!.buildNumber})'
+                      : '',
+                  style: TextStyle(color: Colors.grey.shade400),
+                ),
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                onPressed: () => Updater.check(context, silent: false),
+                icon: const Icon(Icons.system_update),
+                label: const Text('Check for update'),
+              ),
+              const SizedBox(height: 24),
+              FilledButton(
+                onPressed: () async {
+                  await _save();
+                  if (context.mounted) Navigator.pop(context);
+                },
+                child: const Text('Save'),
+              ),
+            ],
           ),
-          const SizedBox(height: 12),
-          OutlinedButton.icon(
-            onPressed: _loading ? null : _loadDevices,
-            icon: _loading
-                ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                : const Icon(Icons.cloud_download),
-            label: const Text('Load devices'),
-          ),
-          if (_message.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.only(top: 8),
-              child: SelectableText(_message, style: TextStyle(color: Colors.grey.shade400)),
-            ),
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            title: const Text('Ask before a gate button sends'),
-            value: _confirmOpen,
-            onChanged: (v) => setState(() => _confirmOpen = v),
-          ),
-          header('Gate buttons'),
-          Text(
-            'Select the device and the switch for each button. '
-            'Select "None" to hide the button. '
-            'Pulse (ms): send off after this time. 0 = no pulse.',
-            style: TextStyle(color: Colors.grey.shade400, fontSize: 13),
-          ),
-          for (final e in _buttons.entries) _buttonCard(e.key, e.value),
-          header('App update'),
-          FutureBuilder<PackageInfo>(
-            future: PackageInfo.fromPlatform(),
-            builder: (_, snap) => Text(
-              snap.hasData ? 'Version ${snap.data!.version} (build ${snap.data!.buildNumber})' : '',
-              style: TextStyle(color: Colors.grey.shade400),
-            ),
-          ),
-          const SizedBox(height: 8),
-          OutlinedButton.icon(
-            onPressed: () => Updater.check(context, silent: false),
-            icon: const Icon(Icons.system_update),
-            label: const Text('Check for update'),
-          ),
-          const SizedBox(height: 24),
-          FilledButton(
-            onPressed: () async {
-              await _save();
-              if (context.mounted) Navigator.pop(context);
-            },
-            child: const Text('Save'),
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -252,27 +283,45 @@ class _SettingsPageState extends State<SettingsPage> {
       for (final d in _devices ?? <TuyaDevice>[])
         DropdownMenuItem(
           value: d.id,
-          child: Row(children: [
-            Icon(Icons.circle, size: 10, color: d.online ? Colors.green : Colors.grey),
-            const SizedBox(width: 8),
-            Flexible(child: Text(d.name, overflow: TextOverflow.ellipsis)),
-          ]),
+          child: Row(
+            children: [
+              Icon(
+                Icons.circle,
+                size: 10,
+                color: d.online ? Colors.green : Colors.grey,
+              ),
+              const SizedBox(width: 8),
+              Flexible(child: Text(d.name, overflow: TextOverflow.ellipsis)),
+            ],
+          ),
         ),
     ];
     if (id.isNotEmpty && !devItems.any((i) => i.value == id)) {
       final name = _deviceName(id, b.saved);
-      devItems.add(DropdownMenuItem(value: id, child: Text(name.isNotEmpty ? name : id)));
+      devItems.add(
+        DropdownMenuItem(value: id, child: Text(name.isNotEmpty ? name : id)),
+      );
     }
 
     // Switch items: "None", the switches of the device, plus the saved switch.
     final swItems = <DropdownMenuItem<String>>[
       const DropdownMenuItem(value: '', child: Text('None (hide button)')),
       for (final sw in _switches[id] ?? <TuyaSwitch>[])
-        DropdownMenuItem(value: sw.code, child: Text(sw.name == sw.code ? sw.code : '${sw.name}  (${sw.code})')),
+        DropdownMenuItem(
+          value: sw.code,
+          child: Text(
+            sw.name == sw.code ? sw.code : '${sw.name}  (${sw.code})',
+          ),
+        ),
     ];
     if (code.isNotEmpty && !swItems.any((i) => i.value == code)) {
       final name = _switchName(id, code, b.saved);
-      swItems.add(DropdownMenuItem(value: code, child: Text(name.isNotEmpty ? '$name  ($code)' : code)));
+      swItems.add(
+        DropdownMenuItem(
+          value: code,
+          child: Text(name.isNotEmpty ? '$name  ($code)' : code),
+        ),
+      );
     }
 
     return Card(
@@ -282,17 +331,24 @@ class _SettingsPageState extends State<SettingsPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(children: [
-              GateIcon(isDouble: a == GateAction.doubleGate, width: 48),
-              const SizedBox(width: 12),
-              Text(a.label, style: const TextStyle(fontWeight: FontWeight.bold)),
-            ]),
+            Row(
+              children: [
+                GateIcon(isDouble: a == GateAction.doubleGate, width: 48),
+                const SizedBox(width: 12),
+                Text(
+                  a.label,
+                  style: const TextStyle(fontWeight: FontWeight.bold),
+                ),
+              ],
+            ),
             DropdownButtonFormField<String>(
               key: ValueKey('dev-${a.key}-$id-${devItems.length}'),
               initialValue: id.isEmpty ? null : id,
               isExpanded: true,
               decoration: const InputDecoration(labelText: 'Device'),
-              hint: Text(_devices == null ? 'Tap "Load devices"' : 'Select a device'),
+              hint: Text(
+                _devices == null ? 'Tap "Load devices"' : 'Select a device',
+              ),
               items: devItems,
               onChanged: (v) {
                 if (v == null || v == id) return;
@@ -327,12 +383,16 @@ class _SettingsPageState extends State<SettingsPage> {
                 ),
                 TextField(
                   controller: b.code,
-                  decoration: const InputDecoration(labelText: 'DP code (for example switch_1)'),
+                  decoration: const InputDecoration(
+                    labelText: 'DP code (for example switch_1)',
+                  ),
                   onChanged: (_) => setState(() {}),
                 ),
                 TextField(
                   controller: b.value,
-                  decoration: const InputDecoration(labelText: 'Value (true, false, number or text)'),
+                  decoration: const InputDecoration(
+                    labelText: 'Value (true, false, number or text)',
+                  ),
                 ),
                 const SizedBox(height: 12),
               ],

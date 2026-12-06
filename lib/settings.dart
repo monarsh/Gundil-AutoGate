@@ -8,20 +8,20 @@ enum GateAction { singleGate, doubleGate }
 
 extension GateActionLabel on GateAction {
   String get label => switch (this) {
-        GateAction.doubleGate => 'Button A (double gate)',
-        GateAction.singleGate => 'Button B (single gate)',
-      };
+    GateAction.doubleGate => 'Button A (double gate)',
+    GateAction.singleGate => 'Button B (single gate)',
+  };
 
   String get defaultCode => switch (this) {
-        GateAction.doubleGate => 'switch_1',
-        GateAction.singleGate => 'switch_2',
-      };
+    GateAction.doubleGate => 'switch_1',
+    GateAction.singleGate => 'switch_2',
+  };
 
   /// Storage key.
   String get key => switch (this) {
-        GateAction.doubleGate => 'a',
-        GateAction.singleGate => 'b',
-      };
+    GateAction.doubleGate => 'a',
+    GateAction.singleGate => 'b',
+  };
 }
 
 /// One gate button: a Tuya device, one switch (DP code) on it, the value to send,
@@ -63,7 +63,8 @@ class AppSettings {
   bool get forceTcp => _sp.getBool('force_tcp') ?? true;
   set forceTcp(bool v) => _sp.setBool('force_tcp', v);
 
-  String get endpoint => _sp.getString('tuya_endpoint') ?? TuyaClient.regions.values.first;
+  String get endpoint =>
+      _sp.getString('tuya_endpoint') ?? TuyaClient.regions.values.first;
   set endpoint(String v) => _sp.setString('tuya_endpoint', v);
 
   String get accessId => _sp.getString('tuya_access_id') ?? '';
@@ -81,23 +82,27 @@ class AppSettings {
   bool get tuyaReady => accessId.isNotEmpty && accessSecret.isNotEmpty;
 
   GateButtonConfig button(GateAction a) => GateButtonConfig(
-        deviceId: _sp.getString('btn_${a.key}_device_id') ?? _legacyDeviceId,
-        deviceName: _sp.getString('btn_${a.key}_device_name') ?? '',
-        code: _sp.getString('btn_${a.key}_code') ?? a.defaultCode,
-        switchName: _sp.getString('btn_${a.key}_switch_name') ?? '',
-        value: _sp.getString('btn_${a.key}_value') ?? 'true',
-        pulseMs: _sp.getInt('btn_${a.key}_pulse') ?? 1000,
-      );
+    deviceId: _sp.getString('btn_${a.key}_device_id') ?? _legacyDeviceId,
+    deviceName: _sp.getString('btn_${a.key}_device_name') ?? '',
+    code: _sp.getString('btn_${a.key}_code') ?? a.defaultCode,
+    switchName: _sp.getString('btn_${a.key}_switch_name') ?? '',
+    value: _sp.getString('btn_${a.key}_value') ?? 'true',
+    pulseMs: _sp.getInt('btn_${a.key}_pulse') ?? 1000,
+  );
 
   Future<void> saveButton(GateAction a, GateButtonConfig c) async {
     await _sp.setString('btn_${a.key}_device_id', c.deviceId.trim());
     await _sp.setString('btn_${a.key}_device_name', c.deviceName.trim());
     await _sp.setString('btn_${a.key}_code', c.code.trim());
     await _sp.setString('btn_${a.key}_switch_name', c.switchName.trim());
-    await _sp.setString('btn_${a.key}_value', c.value.trim().isEmpty ? 'true' : c.value.trim());
+    await _sp.setString(
+      'btn_${a.key}_value',
+      c.value.trim().isEmpty ? 'true' : c.value.trim(),
+    );
     await _sp.setInt('btn_${a.key}_pulse', c.pulseMs);
   }
 
-  TuyaClient? tuyaClient() =>
-      tuyaReady ? TuyaClient(endpoint: endpoint, clientId: accessId, secret: accessSecret) : null;
+  TuyaClient? tuyaClient() => tuyaReady
+      ? TuyaClient(endpoint: endpoint, clientId: accessId, secret: accessSecret)
+      : null;
 }

@@ -1,6 +1,15 @@
 # Handover
 
 ## Change log
+### 2026-12-06 (landscape for Android car head units)
+- Landscape layout: video and toolbar on the left, gate buttons stacked on the right (30% of the width, 200 to 360 px).
+- The gate symbol size follows the button size, so short screens (for example 1024 x 600) fit.
+- Smaller top bar in landscape (44 px).
+- Settings form has a maximum width of 720 px on wide screens.
+- Portrait layout does not change.
+- Most car head units use 32-bit CPUs (armeabi-v7a). Use `Gundil-AutoGate-universal.apk`. Self-update selects it.
+- Not tested on a real car head unit.
+
 ### 2026-12-06 (remove old tag `latest`)
 - All phones run 1.0.17 or newer. Delete the release and tag `latest`.
 - CI no longer updates the tag `latest`.

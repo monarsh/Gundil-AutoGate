@@ -10,7 +10,8 @@ import 'package:package_info_plus/package_info_plus.dart';
 /// CI uploads version.json and the APKs to each release.
 class Updater {
   // GitHub redirects this path to the release marked as latest.
-  static const _base = 'https://github.com/monarsh/Gundil-AutoGate/releases/latest/download';
+  static const _base =
+      'https://github.com/monarsh/Gundil-AutoGate/releases/latest/download';
 
   static bool _running = false;
   static DateTime? _lastCheck;
@@ -36,7 +37,11 @@ class Updater {
       // Split APKs add an ABI offset (1000, 2000, 4000) to the version code. Remove it.
       final current = (int.tryParse(info.buildNumber) ?? 0) % 1000;
       final res = await http
-          .get(Uri.parse('$_base/version.json?t=${DateTime.now().millisecondsSinceEpoch}'))
+          .get(
+            Uri.parse(
+              '$_base/version.json?t=${DateTime.now().millisecondsSinceEpoch}',
+            ),
+          )
           .timeout(const Duration(seconds: 10));
       if (res.statusCode != 200) throw Exception('HTTP ${res.statusCode}');
       final j = jsonDecode(res.body) as Map<String, dynamic>;
@@ -52,27 +57,42 @@ class Updater {
         context: context,
         builder: (c) => AlertDialog(
           title: const Text('Update available'),
-          content: Text('Version $name is available. You have ${info.version}.\nInstall it now?'),
+          content: Text(
+            'Version $name is available. You have ${info.version}.\nInstall it now?',
+          ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Later')),
-            FilledButton(onPressed: () => Navigator.pop(c, true), child: const Text('Update')),
+            TextButton(
+              onPressed: () => Navigator.pop(c, false),
+              child: const Text('Later'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(c, true),
+              child: const Text('Update'),
+            ),
           ],
         ),
       );
       if (ok == true && context.mounted) await _install(context, j);
     } catch (e) {
-      if (!silent && context.mounted) _snack(context, 'Update check failed: $e');
+      if (!silent && context.mounted)
+        _snack(context, 'Update check failed: $e');
     } finally {
       _running = false;
     }
   }
 
-  static Future<void> _install(BuildContext context, Map<String, dynamic> j) async {
+  static Future<void> _install(
+    BuildContext context,
+    Map<String, dynamic> j,
+  ) async {
     final ota = OtaUpdate();
     final abi = await ota.getAbi();
     final useArm64 = abi == 'arm64-v8a';
-    final file = useArm64 ? 'Gundil-AutoGate-arm64.apk' : 'Gundil-AutoGate-universal.apk';
-    final sha = (useArm64 ? j['sha256Arm64'] : j['sha256Universal'])?.toString();
+    final file = useArm64
+        ? 'Gundil-AutoGate-arm64.apk'
+        : 'Gundil-AutoGate-universal.apk';
+    final sha = (useArm64 ? j['sha256Arm64'] : j['sha256Universal'])
+        ?.toString();
 
     final progress = ValueNotifier<String>('Starting download…');
     if (!context.mounted) return;
@@ -115,7 +135,8 @@ class Updater {
           case OtaStatus.CANCELED:
             progress.value = 'Canceled.';
           default:
-            progress.value = 'Update failed: ${ev.status.name} ${ev.value ?? ''}';
+            progress.value =
+                'Update failed: ${ev.status.name} ${ev.value ?? ''}';
         }
       }
     } catch (e) {

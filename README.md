@@ -14,6 +14,7 @@ Flutter app for Android to control an autogate. The app shows a live RTSP camera
 - Pulse mode: the app sends `true`, then `false` after the set time.
 - Snapshot from the video. Snapshots go to the `AutoGate` album.
 - Fullscreen (landscape). Double-tap or Back to exit.
+- Landscape layout for car head units and tablets: video on the left, gate buttons stacked on the right.
 - Optional confirmation before a gate button sends.
 - Self-update: the app checks GitHub for a new release at start and every hour, then downloads and installs it.
 - Smart Life device status: online or offline, for each device the buttons use.
