@@ -10,6 +10,7 @@ import 'gate_icons.dart';
 import 'settings.dart';
 import 'settings_page.dart';
 import 'tuya.dart';
+import 'updater.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key, required this.settings});
@@ -47,6 +48,10 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
       if (done) _scheduleRetry('Stream ended. Retrying…');
     }));
     _applySettings();
+    // Check GitHub for a new release after the first frame.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) Updater.check(context);
+    });
   }
 
   @override

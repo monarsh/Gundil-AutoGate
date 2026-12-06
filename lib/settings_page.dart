@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 
 import 'gate_icons.dart';
 import 'settings.dart';
 import 'tuya.dart';
+import 'updater.dart';
 
 class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key, required this.settings});
@@ -214,6 +216,20 @@ class _SettingsPageState extends State<SettingsPage> {
             style: TextStyle(color: Colors.grey.shade400, fontSize: 13),
           ),
           for (final e in _buttons.entries) _buttonCard(e.key, e.value),
+          header('App update'),
+          FutureBuilder<PackageInfo>(
+            future: PackageInfo.fromPlatform(),
+            builder: (_, snap) => Text(
+              snap.hasData ? 'Version ${snap.data!.version} (build ${snap.data!.buildNumber})' : '',
+              style: TextStyle(color: Colors.grey.shade400),
+            ),
+          ),
+          const SizedBox(height: 8),
+          OutlinedButton.icon(
+            onPressed: () => Updater.check(context, silent: false),
+            icon: const Icon(Icons.system_update),
+            label: const Text('Check for update'),
+          ),
           const SizedBox(height: 24),
           FilledButton(
             onPressed: () async {

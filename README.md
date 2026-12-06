@@ -15,6 +15,7 @@ Flutter app for Android to control an autogate. The app shows a live RTSP camera
 - Snapshot from the video. Snapshots go to the `AutoGate` album.
 - Fullscreen (landscape). Double-tap or Back to exit.
 - Optional confirmation before a gate button sends.
+- Self-update: the app checks GitHub for a new release at start, then downloads and installs it.
 - Smart Life device status: online or offline, for each device the buttons use.
 
 ## Download the APK
@@ -22,6 +23,17 @@ Flutter app for Android to control an autogate. The app shows a live RTSP camera
 - Download `Gundil-AutoGate-arm64.apk` (about 31 MB) for most phones.
 - Download `Gundil-AutoGate-universal.apk` (about 94 MB) if the arm64 APK does not install.
 - All APKs are signed release builds. Each new APK installs as an update.
+
+## Self-update
+1. Open the app. The app checks the `latest` release for `version.json`.
+2. If `versionCode` is higher than the app build number, the app shows "Update available".
+3. Tap **Update**. The app downloads the arm64 APK (or the universal APK on other CPUs).
+4. The app checks the SHA-256 of the download.
+5. Allow "Install unknown apps" for Gundil AutoGate the first time.
+6. Tap **Install** in the Android installer.
+
+Check by hand: Settings > App update > **Check for update**.
+CI sets the version: build number = GitHub run number, version name = `1.0.<run number>`.
 - GitHub Actions builds a new APK for each push to `main`.
 - Android 7.0 (API 24) or newer.
 
@@ -78,9 +90,10 @@ Common errors:
 - `android/app/src/main/res/mipmap-*`: launcher icons (normal, round, adaptive).
 - `lib/settings_page.dart`: settings screen and connection test.
 - `lib/settings.dart`: stored settings (SharedPreferences).
+- `lib/updater.dart`: self-update from the GitHub `latest` release.
 - `lib/tuya.dart`: Tuya Cloud OpenAPI client (HMAC-SHA256 signature).
 - `android/`: Android project. Signing key: `android/app/autogate.keystore`.
-- `.github/workflows/build-apk.yml`: builds the APK and publishes the `latest` release.
+- `.github/workflows/build-apk.yml`: builds the APKs, writes `version.json` and publishes the `latest` release.
 
 ## Documents
 - `README.md`: project description.

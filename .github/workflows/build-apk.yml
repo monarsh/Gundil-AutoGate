@@ -22,12 +22,25 @@ jobs:
           channel: stable
           cache: true
       - name: Build release APK
+        # Version code = run number, so each CI build is newer than the last.
+        # The app reads version.json to find a new release (self-update).
         run: |
+          N=${{ github.run_number }}
+          V="1.0.$N"
           flutter pub get
-          flutter build apk --release
+          flutter build apk --release --build-number=$N --build-name=$V
           cp build/app/outputs/flutter-apk/app-release.apk Gundil-AutoGate-universal.apk
-          flutter build apk --release --split-per-abi
+          flutter build apk --release --split-per-abi --build-number=$N --build-name=$V
           cp build/app/outputs/flutter-apk/app-arm64-v8a-release.apk Gundil-AutoGate-arm64.apk
+          cat > version.json <<JSON
+          {
+            "versionCode": $N,
+            "versionName": "$V",
+            "sha256Arm64": "$(sha256sum Gundil-AutoGate-arm64.apk | cut -d' ' -f1)",
+            "sha256Universal": "$(sha256sum Gundil-AutoGate-universal.apk | cut -d' ' -f1)"
+          }
+          JSON
+          cat version.json
       - uses: actions/upload-artifact@v4
         with:
           name: Gundil-AutoGate-apk
@@ -38,4 +51,6 @@ jobs:
           tag_name: latest
           name: Gundil AutoGate (latest build)
           make_latest: true
-          files: Gundil-AutoGate-*.apk
+          files: |
+            Gundil-AutoGate-*.apk
+            version.json

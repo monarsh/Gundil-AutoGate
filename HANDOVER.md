@@ -1,6 +1,17 @@
 # Handover
 
 ## Change log
+### 2026-12-06 (self-update)
+- Add self-update (`lib/updater.dart`, package `ota_update`).
+- At start, the app reads `version.json` from the GitHub `latest` release.
+- If the release is newer, the app asks, downloads the APK, checks SHA-256 and opens the installer.
+- APK choice: arm64 APK on arm64 phones, universal APK on other CPUs.
+- Settings shows the app version and a "Check for update" button.
+- CI sets build number = run number, version name = `1.0.<run number>`, and uploads `version.json`.
+- Local builds use build number 1 (from `pubspec.yaml`), so a CI release always updates them.
+- New permission: `REQUEST_INSTALL_PACKAGES`. New FileProvider for the downloaded APK.
+- Core library desugaring is on (needed by `ota_update`).
+
 ### 2026-12-06 (swap button positions)
 - Button B (single gate) is now on the left. Button A (double gate) is now on the right.
 - Settings shows the buttons in the same order.
@@ -72,7 +83,7 @@
 
 ## Technical notes
 - Signing key: `android/app/autogate.keystore`, password `autogate`. The key is in the repo so every build can update the app.
-- If the repo becomes public, replace the key and keep it in GitHub Secrets.
+- The repo is public. Anyone can read the signing key and sign an APK as this app. Self-update only downloads from this repo, so the risk is low. For more safety, make a new key, keep it in GitHub Secrets and remove it from the repo.
 - Settings (including Access Secret) are in SharedPreferences, not encrypted.
 - Tuya control needs internet. No local LAN control.
 - Flutter 3.50.2, Dart 3.14.2.
