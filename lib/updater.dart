@@ -20,7 +20,8 @@ class Updater {
     _running = true;
     try {
       final info = await PackageInfo.fromPlatform();
-      final current = int.tryParse(info.buildNumber) ?? 0;
+      // Split APKs add an ABI offset (1000, 2000, 4000) to the version code. Remove it.
+      final current = (int.tryParse(info.buildNumber) ?? 0) % 1000;
       final res = await http
           .get(Uri.parse('$_base/version.json?t=${DateTime.now().millisecondsSinceEpoch}'))
           .timeout(const Duration(seconds: 10));

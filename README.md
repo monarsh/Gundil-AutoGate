@@ -26,7 +26,7 @@ Flutter app for Android to control an autogate. The app shows a live RTSP camera
 
 ## Self-update
 1. Open the app. The app checks the `latest` release for `version.json`.
-2. If `versionCode` is higher than the app build number, the app shows "Update available".
+2. If `versionCode` is higher than the app build number (without the split-APK ABI offset), the app shows "Update available".
 3. Tap **Update**. The app downloads the arm64 APK (or the universal APK on other CPUs).
 4. The app checks the SHA-256 of the download.
 5. Allow "Install unknown apps" for Gundil AutoGate the first time.

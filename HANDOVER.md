@@ -1,6 +1,12 @@
 # Handover
 
 ## Change log
+### 2026-12-06 (self-update fix)
+- Fix: split APKs add an ABI offset to the version code (arm64: +2000). The app now compares `buildNumber % 1000`.
+- Without this fix, arm64 phones never saw an update.
+- Limit: the run number must stay below 1000. After that, change the offset rule.
+- Verified: release 1.0.12 has `version.json`, the arm64 APK SHA-256 matches, and the signer is `CN=Gundil AutoGate`.
+
 ### 2026-12-06 (self-update)
 - Add self-update (`lib/updater.dart`, package `ota_update`).
 - At start, the app reads `version.json` from the GitHub `latest` release.
