@@ -6,10 +6,11 @@ import 'package:http/http.dart' as http;
 import 'package:ota_update/ota_update.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
-/// Self-update from the GitHub release "latest".
-/// CI uploads version.json and the APKs to that release.
+/// Self-update from the latest GitHub release (tag v1.0.<n>).
+/// CI uploads version.json and the APKs to each release.
 class Updater {
-  static const _base = 'https://github.com/monarsh/Gundil-AutoGate/releases/download/latest';
+  // GitHub redirects this path to the release marked as latest.
+  static const _base = 'https://github.com/monarsh/Gundil-AutoGate/releases/latest/download';
 
   static bool _running = false;
   static DateTime? _lastCheck;

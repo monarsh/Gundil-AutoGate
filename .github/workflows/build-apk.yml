@@ -45,11 +45,24 @@ jobs:
         with:
           name: Gundil-AutoGate-apk
           path: Gundil-AutoGate-*.apk
-      - name: Publish to "latest" release
+      # Old apps (1.0.13 to 1.0.16) read updates from the tag "latest". Keep it current.
+      - name: Update the "latest" tag release (for old apps)
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest
           name: Gundil AutoGate (latest build)
+          make_latest: false
+          files: |
+            Gundil-AutoGate-*.apk
+            version.json
+      # One release per version, with tag v1.0.<run number>. Marked as the latest release.
+      - name: Publish versioned release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          target_commitish: ${{ github.sha }}
+          name: Gundil AutoGate v1.0.${{ github.run_number }}
+          generate_release_notes: true
           make_latest: true
           files: |
             Gundil-AutoGate-*.apk

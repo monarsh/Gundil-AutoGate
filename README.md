@@ -19,13 +19,14 @@ Flutter app for Android to control an autogate. The app shows a live RTSP camera
 - Smart Life device status: online or offline, for each device the buttons use.
 
 ## Download the APK
-- Open **Releases** on GitHub. Open the `latest` release.
+- Open **Releases** on GitHub. Open the release marked **Latest** (tag `v1.0.<n>`).
+- Direct link: https://github.com/monarsh/Gundil-AutoGate/releases/latest
 - Download `Gundil-AutoGate-arm64.apk` (about 31 MB) for most phones.
 - Download `Gundil-AutoGate-universal.apk` (about 94 MB) if the arm64 APK does not install.
 - All APKs are signed release builds. Each new APK installs as an update.
 
 ## Self-update
-1. The app checks the `latest` release for `version.json` at start and every hour while open. After the app returns from the background, it checks if an hour passed.
+1. The app checks the latest release for `version.json` at start and every hour while open. After the app returns from the background, it checks if an hour passed.
 2. If `versionCode` is higher than the app build number (without the split-APK ABI offset), the app shows "Update available".
 3. Tap **Update**. The app downloads the arm64 APK (or the universal APK on other CPUs).
 4. The app checks the SHA-256 of the download.
@@ -34,6 +35,12 @@ Flutter app for Android to control an autogate. The app shows a live RTSP camera
 
 Check by hand: tap the update icon in the top bar, or Settings > App update > **Check for update**.
 CI sets the version: build number = GitHub run number, version name = `1.0.<run number>`.
+
+## Releases
+- Each CI build makes a release with tag `v1.0.<run number>`, release notes and the APKs.
+- That release is marked **Latest**. The app reads updates from `releases/latest/download/`.
+- CI also updates the old tag `latest`, so apps 1.0.13 to 1.0.16 can still update.
+- Start a release by hand: GitHub > Actions > Build APK > **Run workflow**.
 - GitHub Actions builds a new APK for each push to `main`.
 - Android 7.0 (API 24) or newer.
 
@@ -90,10 +97,10 @@ Common errors:
 - `android/app/src/main/res/mipmap-*`: launcher icons (normal, round, adaptive).
 - `lib/settings_page.dart`: settings screen and connection test.
 - `lib/settings.dart`: stored settings (SharedPreferences).
-- `lib/updater.dart`: self-update from the GitHub `latest` release.
+- `lib/updater.dart`: self-update from the latest GitHub release.
 - `lib/tuya.dart`: Tuya Cloud OpenAPI client (HMAC-SHA256 signature).
 - `android/`: Android project. Signing key: `android/app/autogate.keystore`.
-- `.github/workflows/build-apk.yml`: builds the APKs, writes `version.json` and publishes the `latest` release.
+- `.github/workflows/build-apk.yml`: builds the APKs, writes `version.json` and publishes the release `v1.0.<n>`.
 
 ## Documents
 - `README.md`: project description.

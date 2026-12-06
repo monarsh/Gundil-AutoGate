@@ -1,6 +1,13 @@
 # Handover
 
 ## Change log
+### 2026-12-06 (version tags)
+- CI makes one GitHub release per build, with tag `v1.0.<run number>` and generated release notes.
+- The versioned release is marked Latest. The tag points to the built commit.
+- Self-update URL: `releases/latest/download/` (follows the release marked Latest).
+- CI still updates the tag `latest` (not marked Latest) for apps 1.0.13 to 1.0.16.
+- Remove the tag `latest` after all phones run 1.0.17 or newer.
+
 ### 2026-12-06 (hourly update check)
 - The app checks for an update at start, every hour while open, and on return from the background if an hour passed.
 - Add an update icon to the top bar for a manual check.
