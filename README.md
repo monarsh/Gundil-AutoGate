@@ -14,6 +14,7 @@ Flutter app for Android to control an autogate. The app shows a live RTSP camera
 - Pulse mode: the app sends `true`, then `false` after the set time.
 - Snapshot from the video. Snapshots go to the `AutoGate` album.
 - Fullscreen (landscape). Double-tap or Back to exit.
+- Import and export all settings: to a JSON file, or by copy and paste.
 - Landscape layout for car head units and tablets: video on the left, gate buttons stacked on the right.
 - Optional confirmation before a gate button sends.
 - Self-update: the app checks GitHub for a new release at start and every hour, then downloads and installs it.
@@ -36,6 +37,14 @@ Flutter app for Android to control an autogate. The app shows a live RTSP camera
 
 Check by hand: tap the update icon in the top bar, or Settings > App update > **Check for update**.
 CI sets the version: build number = GitHub run number, version name = `1.0.<run number>`.
+
+## Backup settings
+1. Open Settings > Backup.
+2. Tap **Export to file** to save a JSON file. Or tap **Copy** to copy the settings as text.
+3. On the other device, tap **Import from file**, or copy the text and tap **Paste**.
+4. Confirm. The import replaces all settings, then the home screen reloads.
+
+The export includes the Tuya Access Secret. Keep the file private.
 
 ## Releases
 - Each CI build makes a release with tag `v1.0.<run number>`, release notes and the APKs.
@@ -84,10 +93,11 @@ Common errors:
 ## Build
 1. Install Flutter (stable) and the Android SDK.
 2. Run `flutter pub get`.
-3. Run `flutter build apk --release --split-per-abi` for small APKs (one per CPU type).
-4. Run `flutter build apk --release` for one universal APK.
-5. The APKs are in `build/app/outputs/flutter-apk/`.
-6. Check the signature: `apksigner verify --print-certs <apk>`.
+3. Run `flutter test`.
+4. Run `flutter build apk --release --split-per-abi` for small APKs (one per CPU type).
+5. Run `flutter build apk --release` for one universal APK.
+6. The APKs are in `build/app/outputs/flutter-apk/`.
+7. Check the signature: `apksigner verify --print-certs <apk>`.
 
 ## Code structure
 - `lib/main.dart`: app start and theme.
@@ -96,7 +106,8 @@ Common errors:
 - `assets/logo.png`: app logo (1024 px).
 - `android/app/src/main/res/mipmap-*`: launcher icons (normal, round, adaptive).
 - `lib/settings_page.dart`: settings screen and connection test.
-- `lib/settings.dart`: stored settings (SharedPreferences).
+- `lib/settings.dart`: stored settings (SharedPreferences), import and export.
+- `test/settings_backup_test.dart`: export and import test.
 - `lib/updater.dart`: self-update from the latest GitHub release.
 - `lib/tuya.dart`: Tuya Cloud OpenAPI client (HMAC-SHA256 signature).
 - `android/`: Android project. Signing key: `android/app/autogate.keystore`.

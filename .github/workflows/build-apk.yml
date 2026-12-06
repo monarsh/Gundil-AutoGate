@@ -28,6 +28,7 @@ jobs:
           N=${{ github.run_number }}
           V="1.0.$N"
           flutter pub get
+          flutter test
           flutter build apk --release --build-number=$N --build-name=$V
           cp build/app/outputs/flutter-apk/app-release.apk Gundil-AutoGate-universal.apk
           flutter build apk --release --split-per-abi --build-number=$N --build-name=$V

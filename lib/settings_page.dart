@@ -1,4 +1,9 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 import 'gate_icons.dart';
@@ -141,6 +146,81 @@ class _SettingsPageState extends State<SettingsPage> {
     }
   }
 
+  // ---------- Import and export ----------
+
+  void _snack(String msg) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(msg)));
+  }
+
+  Future<void> _exportFile() async {
+    await _save();
+    final d = DateTime.now();
+    String two(int n) => n.toString().padLeft(2, '0');
+    final name = 'gundil-autogate-settings-${d.year}${two(d.month)}${two(d.day)}.json';
+    try {
+      final uri = await FilePicker.saveFile(
+        fileName: name,
+        bytes: Uint8List.fromList(utf8.encode(s.exportJson())),
+        mimeType: 'application/json',
+      );
+      if (uri != null) _snack('Settings exported: $name');
+    } catch (e) {
+      _snack('Export failed: $e');
+    }
+  }
+
+  Future<void> _importFile() async {
+    try {
+      final files = await FilePicker.pickFiles();
+      if (files.isEmpty) return;
+      final text = utf8.decode(await files.first.readAsBytes());
+      await _import(text);
+    } catch (e) {
+      _snack('Import failed: $e');
+    }
+  }
+
+  Future<void> _copy() async {
+    await _save();
+    await Clipboard.setData(ClipboardData(text: s.exportJson()));
+    _snack('Settings copied. They include the Access Secret.');
+  }
+
+  Future<void> _paste() async {
+    final data = await Clipboard.getData(Clipboard.kTextPlain);
+    final text = data?.text ?? '';
+    if (text.trim().isEmpty) return _snack('The clipboard is empty.');
+    await _import(text);
+  }
+
+  /// Asks, replaces all settings, then closes Settings so the home screen reloads them.
+  Future<void> _import(String text) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: const Text('Import settings'),
+        content: const Text('Replace all current settings with the imported settings?'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancel')),
+          FilledButton(onPressed: () => Navigator.pop(c, true), child: const Text('Import')),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    try {
+      final n = await s.importJson(text);
+      if (!mounted) return;
+      final messenger = ScaffoldMessenger.of(context);
+      Navigator.pop(context);
+      messenger.showSnackBar(SnackBar(content: Text('$n settings imported.')));
+    } on FormatException catch (e) {
+      _snack('Import failed: ${e.message}');
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final accent = Theme.of(context).colorScheme.primary;
@@ -243,6 +323,38 @@ class _SettingsPageState extends State<SettingsPage> {
                 style: TextStyle(color: Colors.grey.shade400, fontSize: 13),
               ),
               for (final e in _buttons.entries) _buttonCard(e.key, e.value),
+              header('Backup'),
+              Text(
+                'Export saves all settings, including the Access Secret. Keep the file private.',
+                style: TextStyle(color: Colors.grey.shade400, fontSize: 13),
+              ),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  OutlinedButton.icon(
+                    onPressed: _exportFile,
+                    icon: const Icon(Icons.file_upload),
+                    label: const Text('Export to file'),
+                  ),
+                  OutlinedButton.icon(
+                    onPressed: _importFile,
+                    icon: const Icon(Icons.file_download),
+                    label: const Text('Import from file'),
+                  ),
+                  OutlinedButton.icon(
+                    onPressed: _copy,
+                    icon: const Icon(Icons.copy),
+                    label: const Text('Copy'),
+                  ),
+                  OutlinedButton.icon(
+                    onPressed: _paste,
+                    icon: const Icon(Icons.paste),
+                    label: const Text('Paste'),
+                  ),
+                ],
+              ),
               header('App update'),
               FutureBuilder<PackageInfo>(
                 future: PackageInfo.fromPlatform(),

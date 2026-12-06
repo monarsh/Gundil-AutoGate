@@ -1,6 +1,14 @@
 # Handover
 
 ## Change log
+### 2026-12-06 (import and export settings)
+- Settings > Backup: Export to file, Import from file, Copy, Paste.
+- Format: JSON `{"app": "gundil-autogate", "format": 1, "exported": ..., "settings": {...}}`. `settings` holds all SharedPreferences keys.
+- Import checks the `app` and `format` fields, asks for confirmation, replaces all settings, then closes Settings.
+- The export includes the Access Secret. The app warns the user.
+- Package `file_picker` saves and opens files (Android storage dialog).
+- Add `test/settings_backup_test.dart`. CI runs `flutter test` before the build.
+
 ### 2026-12-06 (landscape for Android car head units)
 - Landscape layout: video and toolbar on the left, gate buttons stacked on the right (30% of the width, 200 to 360 px).
 - The gate symbol size follows the button size, so short screens (for example 1024 x 600) fit.

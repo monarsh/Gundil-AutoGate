@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'tuya.dart';
@@ -105,4 +107,56 @@ class AppSettings {
   TuyaClient? tuyaClient() => tuyaReady
       ? TuyaClient(endpoint: endpoint, clientId: accessId, secret: accessSecret)
       : null;
+
+  // ---------- Import and export ----------
+
+  static const _exportApp = 'gundil-autogate';
+  static const _exportVersion = 1;
+
+  /// All settings as JSON text. Includes the Tuya Access Secret.
+  String exportJson() {
+    final data = <String, Object?>{
+      for (final k in _sp.getKeys().toList()..sort()) k: _sp.get(k),
+    };
+    return const JsonEncoder.withIndent('  ').convert({
+      'app': _exportApp,
+      'format': _exportVersion,
+      'exported': DateTime.now().toIso8601String(),
+      'settings': data,
+    });
+  }
+
+  /// Replaces all settings with the settings in [text]. Returns the number of settings.
+  /// Throws [FormatException] if the text is not a Gundil AutoGate export.
+  Future<int> importJson(String text) async {
+    final Object? root;
+    try {
+      root = jsonDecode(text);
+    } catch (_) {
+      throw const FormatException('The file is not valid JSON.');
+    }
+    if (root is! Map || root['app'] != _exportApp || root['settings'] is! Map) {
+      throw const FormatException('The file is not a Gundil AutoGate settings export.');
+    }
+    if ((root['format'] as num? ?? 0) > _exportVersion) {
+      throw const FormatException('The file is from a newer app version. Update the app first.');
+    }
+    final settings = (root['settings'] as Map).cast<String, Object?>();
+    await _sp.clear();
+    for (final e in settings.entries) {
+      final v = e.value;
+      if (v is bool) {
+        await _sp.setBool(e.key, v);
+      } else if (v is int) {
+        await _sp.setInt(e.key, v);
+      } else if (v is double) {
+        await _sp.setDouble(e.key, v);
+      } else if (v is String) {
+        await _sp.setString(e.key, v);
+      } else if (v is List) {
+        await _sp.setStringList(e.key, v.map((x) => x.toString()).toList());
+      }
+    }
+    return settings.length;
+  }
 }
