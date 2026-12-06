@@ -1,6 +1,11 @@
 # Handover
 
 ## Change log
+### 2026-12-06 (swap button positions)
+- Button B (single gate) is now on the left. Button A (double gate) is now on the right.
+- Settings shows the buttons in the same order.
+- Saved settings stay (storage keys `a` and `b` did not change).
+
 ### 2026-12-05 (button colour)
 - Both gate buttons use a blue background (`#2F7DF6`). Button B was green.
 

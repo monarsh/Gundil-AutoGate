@@ -3,8 +3,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'tuya.dart';
 
 /// Gate buttons, as on the gate remote. The order is the order on the home screen.
-/// Button A: double gate. Button B: single gate.
-enum GateAction { doubleGate, singleGate }
+/// Button B (single gate) is on the left. Button A (double gate) is on the right.
+enum GateAction { singleGate, doubleGate }
 
 extension GateActionLabel on GateAction {
   String get label => switch (this) {
