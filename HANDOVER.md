@@ -1,6 +1,11 @@
 # Handover
 
 ## Change log
+### 2026-12-06 (hourly update check)
+- The app checks for an update at start, every hour while open, and on return from the background if an hour passed.
+- Add an update icon to the top bar for a manual check.
+- The last check time is in memory only. A new app start always checks.
+
 ### 2026-12-06 (self-update fix)
 - Fix: split APKs add an ABI offset to the version code (arm64: +2000). The app now compares `buildNumber % 1000`.
 - Without this fix, arm64 phones never saw an update.

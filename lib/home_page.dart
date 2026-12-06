@@ -26,6 +26,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
   late final VideoController _video = VideoController(_player);
   final List<StreamSubscription> _subs = [];
   Timer? _retry;
+  Timer? _updateTimer;
   TuyaClient? _tuya;
 
   bool _fullscreen = false;
@@ -48,9 +49,12 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
       if (done) _scheduleRetry('Stream ended. Retrying…');
     }));
     _applySettings();
-    // Check GitHub for a new release after the first frame.
+    // Check GitHub for a new release after the first frame, then every hour.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) Updater.check(context);
+    });
+    _updateTimer = Timer.periodic(Updater.interval, (_) {
+      if (mounted) Updater.checkIfDue(context);
     });
   }
 
@@ -58,6 +62,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _retry?.cancel();
+    _updateTimer?.cancel();
     for (final sub in _subs) {
       sub.cancel();
     }
@@ -73,6 +78,8 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
       _player.stop();
     } else if (state == AppLifecycleState.resumed) {
       _startVideo();
+      // The timer does not run in the background. Check on return if an hour passed.
+      Updater.checkIfDue(context);
     }
   }
 
@@ -258,6 +265,10 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
           ],
         ),
         actions: [
+          IconButton(
+              tooltip: 'Check for update',
+              icon: const Icon(Icons.system_update),
+              onPressed: () => Updater.check(context, silent: false)),
           IconButton(
               tooltip: 'Settings', icon: const Icon(Icons.settings), onPressed: _openSettings),
         ],

@@ -12,12 +12,24 @@ class Updater {
   static const _base = 'https://github.com/monarsh/Gundil-AutoGate/releases/download/latest';
 
   static bool _running = false;
+  static DateTime? _lastCheck;
+
+  /// Time between automatic checks.
+  static const interval = Duration(hours: 1);
+
+  /// Checks only if the last check is older than [interval].
+  static Future<void> checkIfDue(BuildContext context) async {
+    final last = _lastCheck;
+    if (last != null && DateTime.now().difference(last) < interval) return;
+    await check(context);
+  }
 
   /// Checks for a new release. If one exists, asks the user and installs it.
   /// [silent]: show nothing when there is no update or the check fails.
   static Future<void> check(BuildContext context, {bool silent = true}) async {
     if (_running) return;
     _running = true;
+    _lastCheck = DateTime.now();
     try {
       final info = await PackageInfo.fromPlatform();
       // Split APKs add an ABI offset (1000, 2000, 4000) to the version code. Remove it.
