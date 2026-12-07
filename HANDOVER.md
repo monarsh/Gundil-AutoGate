@@ -1,6 +1,10 @@
 # Handover
 
 ## Change log
+### 2026-12-07 (release notes in README)
+- `README.md` has a "Release notes" section. Each release adds its fixes and changes there.
+- `CLAUDE.md`: rule 9 and 10 for release notes and version numbers.
+
 ### 2026-12-07 (release rule)
 - `CLAUDE.md`: publish a new release after every change without asking. Self-update only sees published releases.
 

@@ -19,3 +19,5 @@ Reply language: English.
 6. Wait for the workflow. Check that it passed and that the new release is marked Latest.
 7. If a fix fails the build, fix it and push again until a release is published.
 8. If no push is needed, start the workflow by hand (workflow_dispatch).
+9. For every release, add the fixes and changes to "Release notes" in `README.md`.
+10. Use the next run number as the version. Check it: last run number + 1.

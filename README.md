@@ -13,6 +13,55 @@ The camera image is a fake RTSP feed for the screenshots.
 
 Make new screenshots: run `flutter test --update-goldens test_screenshots/`.
 
+## Release notes
+Newest first. Each release lists its fixes and changes.
+
+### v1.0.25
+- README: add these release notes. Each new release adds its fixes and changes here.
+
+### v1.0.24
+- Rule: publish a new release after every change, so self-update always finds it.
+
+### v1.0.23
+- Settings: add a Device ID field after Access Secret. Both gate buttons use this device.
+- Settings: "Load switches" shows the device name and loads its switches by name.
+- Remove the device list ("Load devices"). It did not work.
+
+### v1.0.21 and v1.0.22
+- README: add portrait and landscape screenshots with a fake RTSP camera.
+- Fix an analyzer warning in the screenshot test.
+
+### v1.0.20
+- Settings > Backup: import and export all settings (file, copy and paste).
+- CI runs the tests before each build.
+
+### v1.0.19
+- Landscape layout for car head units: video on the left, gate buttons on the right.
+
+### v1.0.17 and v1.0.18
+- Each build publishes a release with tag `v1.0.<n>` and release notes.
+- Self-update reads the release marked Latest.
+- Remove the old `latest` tag release from CI.
+
+### v1.0.15 and v1.0.16
+- Rebuilds with no code change (self-update test, universal APK).
+
+### v1.0.14
+- Check for update every hour and on return to the app.
+- Add an update button to the top bar.
+
+### v1.0.13
+- Fix: arm64 phones did not see updates (version code offset).
+
+### v1.0.12
+- Add self-update from GitHub releases.
+
+### v1.0.0 (before version numbers)
+- Flutter app: RTSP camera, Smart Life (Tuya) gate buttons, snapshot, fullscreen.
+- Button A (double gate) and Button B (single gate) with remote symbols, both blue.
+- New logo, launcher icons and splash screen.
+- Select Tuya switch by name. Signed release APKs (arm64 and universal).
+
 ## Features
 - Live RTSP video (media_kit / libmpv). Automatic reconnect when the stream drops.
 - 2 gate buttons, as on the gate remote. Each button shows the remote symbol only, no text. Both buttons are blue.
