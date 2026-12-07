@@ -21,3 +21,8 @@ Reply language: English.
 8. If no push is needed, start the workflow by hand (workflow_dispatch).
 9. For every release, add the fixes and changes to "Release notes" in `README.md`.
 10. Use the next run number as the version. Check it: last run number + 1.
+
+## Builds
+1. Build APKs only on the GitHub-hosted runner (`runs-on: ubuntu-latest`).
+2. Do not build release APKs in the Claude session. Send the user the APK from the GitHub release.
+3. Local checks are allowed: `flutter analyze`, `flutter test` and the README screenshot test.

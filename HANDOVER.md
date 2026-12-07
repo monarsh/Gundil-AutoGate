@@ -1,6 +1,10 @@
 # Handover
 
 ## Change log
+### 2026-12-07 (GitHub-hosted runner only, v1.0.26)
+- `CLAUDE.md`: build APKs only on the GitHub-hosted runner. Claude sessions download the APK from the release.
+- The workflow already uses `runs-on: ubuntu-latest`. No workflow change.
+
 ### 2026-12-07 (release notes in README)
 - `README.md` has a "Release notes" section. Each release adds its fixes and changes there.
 - `CLAUDE.md`: rule 9 and 10 for release notes and version numbers.

@@ -16,6 +16,9 @@ Make new screenshots: run `flutter test --update-goldens test_screenshots/`.
 ## Release notes
 Newest first. Each release lists its fixes and changes.
 
+### v1.0.26
+- Rule: build all APKs on the GitHub-hosted runner only. No local release builds.
+
 ### v1.0.25
 - README: add these release notes. Each new release adds its fixes and changes here.
 
@@ -105,6 +108,7 @@ CI sets the version: build number = GitHub run number, version name = `1.0.<run 
 The export includes the Tuya Access Secret. Keep the file private.
 
 ## Releases
+- APKs are built only on the GitHub-hosted runner (`ubuntu-latest`).
 - Each CI build makes a release with tag `v1.0.<run number>`, release notes and the APKs.
 - That release is marked **Latest**. The app reads updates from `releases/latest/download/`.
 - Every change pushed to `main` publishes a new release, so self-update always gets it.
