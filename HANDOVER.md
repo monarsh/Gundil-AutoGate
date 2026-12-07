@@ -1,6 +1,9 @@
 # Handover
 
 ## Change log
+### 2026-12-07 (release rule)
+- `CLAUDE.md`: publish a new release after every change without asking. Self-update only sees published releases.
+
 ### 2026-12-07 (Device ID field)
 - The device list did not work for the user. Remove "Load devices" and the device dropdown.
 - Add a Device ID field after Access Secret. Both gate buttons use this device.

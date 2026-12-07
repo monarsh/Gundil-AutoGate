@@ -14,3 +14,8 @@ Reply language: English.
 1. For every fix and change, update `README.md` and `HANDOVER.md` first.
 2. Commit the change.
 3. Push to the `main` branch.
+4. Publish a new release after every change. Do not ask. Self-update needs a new release.
+5. Each push to `main` starts the "Build APK" workflow. It publishes release `v1.0.<run number>`.
+6. Wait for the workflow. Check that it passed and that the new release is marked Latest.
+7. If a fix fails the build, fix it and push again until a release is published.
+8. If no push is needed, start the workflow by hand (workflow_dispatch).

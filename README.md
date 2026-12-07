@@ -58,6 +58,7 @@ The export includes the Tuya Access Secret. Keep the file private.
 ## Releases
 - Each CI build makes a release with tag `v1.0.<run number>`, release notes and the APKs.
 - That release is marked **Latest**. The app reads updates from `releases/latest/download/`.
+- Every change pushed to `main` publishes a new release, so self-update always gets it.
 - Start a release by hand: GitHub > Actions > Build APK > **Run workflow**.
 - GitHub Actions builds a new APK for each push to `main`.
 - Android 7.0 (API 24) or newer.
