@@ -75,8 +75,9 @@ class AppSettings {
   String get accessSecret => _sp.getString('tuya_access_secret') ?? '';
   set accessSecret(String v) => _sp.setString('tuya_access_secret', v.trim());
 
-  /// Old single Device ID (before per-button devices). Used as a default only.
-  String get _legacyDeviceId => _sp.getString('tuya_device_id') ?? '';
+  /// Tuya Device ID. Both gate buttons use this device.
+  String get deviceId => _sp.getString('tuya_device_id') ?? '';
+  set deviceId(String v) => _sp.setString('tuya_device_id', v.trim());
 
   bool get confirmOpen => _sp.getBool('confirm_open') ?? false;
   set confirmOpen(bool v) => _sp.setBool('confirm_open', v);
@@ -84,7 +85,7 @@ class AppSettings {
   bool get tuyaReady => accessId.isNotEmpty && accessSecret.isNotEmpty;
 
   GateButtonConfig button(GateAction a) => GateButtonConfig(
-    deviceId: _sp.getString('btn_${a.key}_device_id') ?? _legacyDeviceId,
+    deviceId: _sp.getString('btn_${a.key}_device_id') ?? deviceId,
     deviceName: _sp.getString('btn_${a.key}_device_name') ?? '',
     code: _sp.getString('btn_${a.key}_code') ?? a.defaultCode,
     switchName: _sp.getString('btn_${a.key}_switch_name') ?? '',
@@ -136,10 +137,14 @@ class AppSettings {
       throw const FormatException('The file is not valid JSON.');
     }
     if (root is! Map || root['app'] != _exportApp || root['settings'] is! Map) {
-      throw const FormatException('The file is not a Gundil AutoGate settings export.');
+      throw const FormatException(
+        'The file is not a Gundil AutoGate settings export.',
+      );
     }
     if ((root['format'] as num? ?? 0) > _exportVersion) {
-      throw const FormatException('The file is from a newer app version. Update the app first.');
+      throw const FormatException(
+        'The file is from a newer app version. Update the app first.',
+      );
     }
     final settings = (root['settings'] as Map).cast<String, Object?>();
     await _sp.clear();

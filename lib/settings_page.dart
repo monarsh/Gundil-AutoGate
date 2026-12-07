@@ -20,17 +20,15 @@ class SettingsPage extends StatefulWidget {
   State<SettingsPage> createState() => _SettingsPageState();
 }
 
-/// Edit state of one gate button. The ID and code fields are the source of truth.
-/// Names come from the lists that Tuya returns.
+/// Edit state of one gate button. The code field is the source of truth.
+/// The switch name comes from the list that Tuya returns.
 class _ButtonEdit {
   _ButtonEdit(this.saved)
-    : deviceId = TextEditingController(text: saved.deviceId),
-      code = TextEditingController(text: saved.code),
+    : code = TextEditingController(text: saved.code),
       value = TextEditingController(text: saved.value),
       pulse = TextEditingController(text: saved.pulseMs.toString());
 
   final GateButtonConfig saved;
-  final TextEditingController deviceId;
   final TextEditingController code;
   final TextEditingController value;
   final TextEditingController pulse;
@@ -42,6 +40,13 @@ class _SettingsPageState extends State<SettingsPage> {
   late final _rtsp = TextEditingController(text: s.rtspUrl);
   late final _accessId = TextEditingController(text: s.accessId);
   late final _secret = TextEditingController(text: s.accessSecret);
+  // Older versions stored the device per button. Use it if the shared ID is empty.
+  late final _deviceId = TextEditingController(
+    text: s.deviceId.isNotEmpty
+        ? s.deviceId
+        : s.button(GateAction.values.first).deviceId,
+  );
+  late String _deviceName = s.button(GateAction.values.first).deviceName;
   late bool _forceTcp = s.forceTcp;
   late bool _confirmOpen = s.confirmOpen;
   late String _endpoint = TuyaClient.regions.containsValue(s.endpoint)
@@ -51,8 +56,8 @@ class _SettingsPageState extends State<SettingsPage> {
     for (final a in GateAction.values) a: _ButtonEdit(s.button(a)),
   };
 
-  List<TuyaDevice>? _devices;
-  final Map<String, List<TuyaSwitch>> _switches = {};
+  /// Switches of the device, after "Load switches".
+  List<TuyaSwitch>? _switches;
   bool _showSecret = false;
   bool _loading = false;
   String _message = '';
@@ -60,21 +65,15 @@ class _SettingsPageState extends State<SettingsPage> {
   @override
   void initState() {
     super.initState();
-    if (s.tuyaReady) _loadDevices(save: false);
+    if (s.tuyaReady && _deviceId.text.trim().isNotEmpty)
+      _loadSwitches(save: false);
   }
 
-  String _deviceName(String id, GateButtonConfig saved) {
-    for (final d in _devices ?? <TuyaDevice>[]) {
-      if (d.id == id) return d.name;
-    }
-    return id == saved.deviceId ? saved.deviceName : '';
-  }
-
-  String _switchName(String deviceId, String code, GateButtonConfig saved) {
-    for (final sw in _switches[deviceId] ?? <TuyaSwitch>[]) {
+  String _switchName(String code, GateButtonConfig saved) {
+    for (final sw in _switches ?? <TuyaSwitch>[]) {
       if (sw.code == code) return sw.name;
     }
-    return deviceId == saved.deviceId && code == saved.code
+    return code == saved.code && _deviceId.text.trim() == saved.deviceId
         ? saved.switchName
         : '';
   }
@@ -86,17 +85,20 @@ class _SettingsPageState extends State<SettingsPage> {
     s.accessId = _accessId.text;
     s.accessSecret = _secret.text;
     s.confirmOpen = _confirmOpen;
+    final id = _deviceId.text.trim();
+    if (id != s.deviceId) _deviceName = '';
+    s.deviceId = id;
+    // Both buttons use the one device.
     for (final e in _buttons.entries) {
       final b = e.value;
-      final id = b.deviceId.text.trim();
       final code = b.code.text.trim();
       await s.saveButton(
         e.key,
         GateButtonConfig(
           deviceId: id,
-          deviceName: _deviceName(id, b.saved),
+          deviceName: _deviceName,
           code: code,
-          switchName: _switchName(id, code, b.saved),
+          switchName: _switchName(code, b.saved),
           value: b.value.text,
           pulseMs: int.tryParse(b.pulse.text.trim()) ?? 0,
         ),
@@ -104,46 +106,35 @@ class _SettingsPageState extends State<SettingsPage> {
     }
   }
 
-  /// Loads the device list, then the switches of each selected device.
-  Future<void> _loadDevices({bool save = true}) async {
+  /// Reads the device name and its switches (with Smart Life names).
+  Future<void> _loadSwitches({bool save = true}) async {
     if (save) await _save();
     final client = s.tuyaClient();
-    if (client == null) {
-      setState(() => _message = 'Fill in Access ID and Access Secret.');
+    final id = _deviceId.text.trim();
+    if (client == null || id.isEmpty) {
+      setState(
+        () => _message = 'Fill in Access ID, Access Secret and Device ID.',
+      );
       return;
     }
     setState(() {
       _loading = true;
-      _message = 'Loading devices…';
+      _message = 'Loading switches…';
     });
     try {
-      final devices = await client.listDevices();
-      devices.sort(
-        (a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()),
-      );
-      _devices = devices;
-      _message = devices.isEmpty
-          ? 'No devices. Link your Smart Life account to the Tuya Cloud project.'
-          : '${devices.length} devices found.';
-      for (final id
-          in _buttons.values.map((b) => b.deviceId.text.trim()).toSet()) {
-        if (id.isNotEmpty) await _loadSwitches(id, client);
-      }
+      final info = await client.info(id);
+      final switches = await client.listSwitches(id);
+      _deviceName = (info['name'] ?? '').toString();
+      _switches = switches;
+      final online = info['online'] == true ? 'online' : 'offline';
+      _message = switches.isEmpty
+          ? '$_deviceName ($online): no on/off switches found.'
+          : '$_deviceName ($online): ${switches.length} switches found.';
+      await _save(); // Store the device and switch names.
     } catch (e) {
       _message = 'Failed: $e';
     }
     if (mounted) setState(() => _loading = false);
-  }
-
-  Future<void> _loadSwitches(String deviceId, [TuyaClient? client]) async {
-    client ??= s.tuyaClient();
-    if (client == null || _switches.containsKey(deviceId)) return;
-    try {
-      final list = await client.listSwitches(deviceId);
-      if (mounted) setState(() => _switches[deviceId] = list);
-    } catch (e) {
-      if (mounted) setState(() => _message = 'Switch list failed: $e');
-    }
   }
 
   // ---------- Import and export ----------
@@ -159,7 +150,8 @@ class _SettingsPageState extends State<SettingsPage> {
     await _save();
     final d = DateTime.now();
     String two(int n) => n.toString().padLeft(2, '0');
-    final name = 'gundil-autogate-settings-${d.year}${two(d.month)}${two(d.day)}.json';
+    final name =
+        'gundil-autogate-settings-${d.year}${two(d.month)}${two(d.day)}.json';
     try {
       final uri = await FilePicker.saveFile(
         fileName: name,
@@ -202,10 +194,18 @@ class _SettingsPageState extends State<SettingsPage> {
       context: context,
       builder: (c) => AlertDialog(
         title: const Text('Import settings'),
-        content: const Text('Replace all current settings with the imported settings?'),
+        content: const Text(
+          'Replace all current settings with the imported settings?',
+        ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancel')),
-          FilledButton(onPressed: () => Navigator.pop(c, true), child: const Text('Import')),
+          TextButton(
+            onPressed: () => Navigator.pop(c, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(c, true),
+            child: const Text('Import'),
+          ),
         ],
       ),
     );
@@ -289,9 +289,16 @@ class _SettingsPageState extends State<SettingsPage> {
                   ),
                 ),
               ),
+              TextField(
+                controller: _deviceId,
+                decoration: const InputDecoration(
+                  labelText: 'Device ID',
+                  helperText: 'Tuya IoT Platform > Devices > Device ID',
+                ),
+              ),
               const SizedBox(height: 12),
               OutlinedButton.icon(
-                onPressed: _loading ? null : _loadDevices,
+                onPressed: _loading ? null : _loadSwitches,
                 icon: _loading
                     ? const SizedBox(
                         width: 18,
@@ -299,7 +306,7 @@ class _SettingsPageState extends State<SettingsPage> {
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
                     : const Icon(Icons.cloud_download),
-                label: const Text('Load devices'),
+                label: const Text('Load switches'),
               ),
               if (_message.isNotEmpty)
                 Padding(
@@ -317,7 +324,7 @@ class _SettingsPageState extends State<SettingsPage> {
               ),
               header('Gate buttons'),
               Text(
-                'Select the device and the switch for each button. '
+                'Tap "Load switches", then select the switch for each button. '
                 'Select "None" to hide the button. '
                 'Pulse (ms): send off after this time. 0 = no pulse.',
                 style: TextStyle(color: Colors.grey.shade400, fontSize: 13),
@@ -387,38 +394,12 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   Widget _buttonCard(GateAction a, _ButtonEdit b) {
-    final id = b.deviceId.text.trim();
     final code = b.code.text.trim();
-
-    // Device items: the loaded list, plus the saved device if the list does not have it.
-    final devItems = <DropdownMenuItem<String>>[
-      for (final d in _devices ?? <TuyaDevice>[])
-        DropdownMenuItem(
-          value: d.id,
-          child: Row(
-            children: [
-              Icon(
-                Icons.circle,
-                size: 10,
-                color: d.online ? Colors.green : Colors.grey,
-              ),
-              const SizedBox(width: 8),
-              Flexible(child: Text(d.name, overflow: TextOverflow.ellipsis)),
-            ],
-          ),
-        ),
-    ];
-    if (id.isNotEmpty && !devItems.any((i) => i.value == id)) {
-      final name = _deviceName(id, b.saved);
-      devItems.add(
-        DropdownMenuItem(value: id, child: Text(name.isNotEmpty ? name : id)),
-      );
-    }
 
     // Switch items: "None", the switches of the device, plus the saved switch.
     final swItems = <DropdownMenuItem<String>>[
       const DropdownMenuItem(value: '', child: Text('None (hide button)')),
-      for (final sw in _switches[id] ?? <TuyaSwitch>[])
+      for (final sw in _switches ?? <TuyaSwitch>[])
         DropdownMenuItem(
           value: sw.code,
           child: Text(
@@ -427,7 +408,7 @@ class _SettingsPageState extends State<SettingsPage> {
         ),
     ];
     if (code.isNotEmpty && !swItems.any((i) => i.value == code)) {
-      final name = _switchName(id, code, b.saved);
+      final name = _switchName(code, b.saved);
       swItems.add(
         DropdownMenuItem(
           value: code,
@@ -454,25 +435,7 @@ class _SettingsPageState extends State<SettingsPage> {
               ],
             ),
             DropdownButtonFormField<String>(
-              key: ValueKey('dev-${a.key}-$id-${devItems.length}'),
-              initialValue: id.isEmpty ? null : id,
-              isExpanded: true,
-              decoration: const InputDecoration(labelText: 'Device'),
-              hint: Text(
-                _devices == null ? 'Tap "Load devices"' : 'Select a device',
-              ),
-              items: devItems,
-              onChanged: (v) {
-                if (v == null || v == id) return;
-                setState(() {
-                  b.deviceId.text = v;
-                  b.code.text = '';
-                });
-                _loadSwitches(v);
-              },
-            ),
-            DropdownButtonFormField<String>(
-              key: ValueKey('sw-${a.key}-$id-$code-${swItems.length}'),
+              key: ValueKey('sw-${a.key}-$code-${swItems.length}'),
               initialValue: code,
               isExpanded: true,
               decoration: const InputDecoration(labelText: 'Switch'),
@@ -488,11 +451,6 @@ class _SettingsPageState extends State<SettingsPage> {
               tilePadding: EdgeInsets.zero,
               title: const Text('Advanced', style: TextStyle(fontSize: 14)),
               children: [
-                TextField(
-                  controller: b.deviceId,
-                  decoration: const InputDecoration(labelText: 'Device ID'),
-                  onChanged: (_) => setState(() {}),
-                ),
                 TextField(
                   controller: b.code,
                   decoration: const InputDecoration(

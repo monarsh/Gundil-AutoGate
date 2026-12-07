@@ -18,7 +18,7 @@ Make new screenshots: run `flutter test --update-goldens test_screenshots/`.
 - 2 gate buttons, as on the gate remote. Each button shows the remote symbol only, no text. Both buttons are blue.
   - Left: Button B, single gate (one leaf).
   - Right: Button A, double gate (both leaves).
-- Select the Smart Life device and switch by name. Each button can use a different device.
+- Enter one Smart Life Device ID. Select the switch for each button by name.
 - Each button sends one Tuya DP code. Example: `switch_1`.
 - Pulse mode: the app sends `true`, then `false` after the set time.
 - Snapshot from the video. Snapshots go to the `AutoGate` album.
@@ -79,13 +79,13 @@ The app uses the Tuya Cloud OpenAPI. You need a free Cloud project on the Tuya I
 4. Copy the **Access ID** and **Access Secret** from the Overview tab.
 5. Go to **Devices > Link App Account**. Scan the QR code with the Smart Life app.
 6. Make sure the "IoT Core" API service is active in the project.
-7. In AutoGate, open Settings. Enter the data center, Access ID and Access Secret.
-8. Tap **Load devices**. The app loads your devices by name.
-9. For each gate button, select the **Device** and the **Switch** by name.
-10. Select "None" to hide a button. Tap **Save**.
+7. Copy the **Device ID** of the gate controller from **Devices** in the Tuya project.
+8. In AutoGate, open Settings. Enter the data center, Access ID, Access Secret and Device ID.
+9. Tap **Load switches**. The app shows the device name and loads its switches by name.
+10. For each gate button, select the **Switch** by name. Select "None" to hide a button. Tap **Save**.
 
 Switch names come from the Smart Life app. Rename a switch channel in Smart Life to change its name here.
-If the lists do not load, open **Advanced** and enter the Device ID and DP code by hand.
+If the switch list does not load, open **Advanced** and enter the DP code by hand.
 
 Common errors:
 - `1004 sign invalid`: wrong Access Secret.
@@ -96,8 +96,8 @@ Common errors:
 ## Button examples
 | Gate controller | Button A (double gate) | Button B (single gate) |
 |---|---|---|
-| 2-channel switch | Device "Gate", switch "Switch 1", pulse 1000 | Device "Gate", switch "Switch 2", pulse 1000 |
-| 1-channel switch | Device "Gate", switch "Switch 1", pulse 1000 | None |
+| 2-channel switch | Switch "Switch 1", pulse 1000 | Switch "Switch 2", pulse 1000 |
+| 1-channel switch | Switch "Switch 1", pulse 1000 | None |
 
 ## Build
 1. Install Flutter (stable) and the Android SDK.

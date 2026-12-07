@@ -13,7 +13,12 @@ import 'tuya.dart';
 import 'updater.dart';
 
 class HomePage extends StatefulWidget {
-  const HomePage({super.key, required this.settings, this.demoVideo, this.demoStatus});
+  const HomePage({
+    super.key,
+    required this.settings,
+    this.demoVideo,
+    this.demoStatus,
+  });
 
   final AppSettings settings;
 

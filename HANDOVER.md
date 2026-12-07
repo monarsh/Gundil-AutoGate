@@ -1,6 +1,14 @@
 # Handover
 
 ## Change log
+### 2026-12-07 (Device ID field)
+- The device list did not work for the user. Remove "Load devices" and the device dropdown.
+- Add a Device ID field after Access Secret. Both gate buttons use this device.
+- "Load switches" reads the device name (`GET /v1.0/devices/{id}`) and its switches.
+- Each button selects a switch by name. Advanced keeps DP code and value.
+- Storage: shared key `tuya_device_id`. Each button also stores the ID and the name. Older per-button IDs fill the field if it is empty.
+- Remove `TuyaDevice` and `listDevices()` from `lib/tuya.dart`.
+
 ### 2026-12-06 (README screenshots)
 - Add portrait and landscape screenshots to `README.md` (`docs/screenshots/`).
 - Screenshots use a fake RTSP camera image (`test_screenshots/fake_cam.png`, drawn as SVG, rendered with Chromium).
@@ -127,7 +135,7 @@
 ## Current status
 - Signed release APK builds (local build verified with apksigner).
 - Not tested on a real phone, camera or Tuya switch.
-- The device and switch list APIs are not tested with a real Tuya project.
+- The switch list API is not tested with a real Tuya project.
 
 ## Technical notes
 - Signing key: `android/app/autogate.keystore`, password `autogate`. The key is in the repo so every build can update the app.

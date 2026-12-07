@@ -3,14 +3,6 @@ import 'dart:convert';
 import 'package:crypto/crypto.dart';
 import 'package:http/http.dart' as http;
 
-class TuyaDevice {
-  TuyaDevice({required this.id, required this.name, required this.online});
-
-  final String id;
-  final String name;
-  final bool online;
-}
-
 class TuyaSwitch {
   TuyaSwitch({required this.code, required this.name});
 
@@ -71,70 +63,6 @@ class TuyaClient {
       ],
     });
     await _call('POST', '/v1.0/devices/$deviceId/commands', body);
-  }
-
-  /// All devices in the Cloud project (devices of the linked Smart Life account).
-  Future<List<TuyaDevice>> listDevices() async {
-    try {
-      return await _listDevicesV2();
-    } catch (_) {
-      return _listDevicesAssociated();
-    }
-  }
-
-  Future<List<TuyaDevice>> _listDevicesV2() async {
-    final out = <TuyaDevice>[];
-    String? lastId;
-    for (var page = 0; page < 20; page++) {
-      // Query keys must be in alphabetical order for the signature.
-      final q = lastId == null
-          ? 'page_size=20'
-          : 'last_id=$lastId&page_size=20';
-      final r = await _call('GET', '/v2.0/cloud/thing/device?$q', null);
-      final list = (r['result'] as List?) ?? [];
-      for (final d in list.cast<Map>()) {
-        final custom = (d['customName'] ?? '').toString();
-        out.add(
-          TuyaDevice(
-            id: d['id'].toString(),
-            name: custom.isNotEmpty
-                ? custom
-                : (d['name'] ?? d['id']).toString(),
-            online: d['isOnline'] == true,
-          ),
-        );
-      }
-      if (list.length < 20) break;
-      lastId = (list.last as Map)['id'].toString();
-    }
-    return out;
-  }
-
-  Future<List<TuyaDevice>> _listDevicesAssociated() async {
-    final out = <TuyaDevice>[];
-    String? rowKey;
-    for (var page = 0; page < 20; page++) {
-      final q = rowKey == null ? 'size=100' : 'last_row_key=$rowKey&size=100';
-      final r = await _call(
-        'GET',
-        '/v1.0/iot-01/associated-users/devices?$q',
-        null,
-      );
-      final result = (r['result'] as Map?) ?? {};
-      for (final d in ((result['devices'] as List?) ?? []).cast<Map>()) {
-        out.add(
-          TuyaDevice(
-            id: d['id'].toString(),
-            name: (d['name'] ?? d['id']).toString(),
-            online: d['online'] == true,
-          ),
-        );
-      }
-      if (result['has_more'] != true) break;
-      rowKey = result['last_row_key']?.toString();
-      if (rowKey == null || rowKey.isEmpty) break;
-    }
-    return out;
   }
 
   /// On/off switches of a device, with the names set in the Smart Life app.
