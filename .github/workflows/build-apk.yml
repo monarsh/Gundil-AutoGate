@@ -1,18 +1,55 @@
 name: Build APK
 
+# Versions follow semantic versioning (https://semver.org).
+# The target version is "version:" in pubspec.yaml (MAJOR.MINOR.PATCH).
+# - Push to main: pre-release vX.Y.Z-pre.N (N counts up per target version).
+# - Run workflow with "production" on: production release vX.Y.Z, marked Latest.
+# The Android version code is the run number, so every build is newer than the last.
+
 on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      production:
+        description: Publish the production version (the version in pubspec.yaml)
+        type: boolean
+        default: false
 
 permissions:
   contents: write
+
+# One release at a time, so pre-release numbers do not clash.
+concurrency:
+  group: release
+  cancel-in-progress: false
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # Tags are needed to count pre-releases.
+      - name: Version
+        id: ver
+        run: |
+          BASE=$(sed -nE 's/^version: *([0-9]+\.[0-9]+\.[0-9]+).*/\1/p' pubspec.yaml)
+          if [ -z "$BASE" ]; then echo "No version in pubspec.yaml"; exit 1; fi
+          if git rev-parse -q --verify "refs/tags/v$BASE" >/dev/null; then
+            echo "v$BASE is already a production release. Raise the version in pubspec.yaml."
+            exit 1
+          fi
+          if [ "${{ inputs.production }}" = "true" ]; then
+            NAME="$BASE"; PRE=false
+          else
+            K=$(git tag -l "v$BASE-pre.*" | wc -l)
+            NAME="$BASE-pre.$((K + 1))"; PRE=true
+          fi
+          echo "base=$BASE" >> "$GITHUB_OUTPUT"
+          echo "name=$NAME" >> "$GITHUB_OUTPUT"
+          echo "pre=$PRE" >> "$GITHUB_OUTPUT"
+          echo "Version: $NAME (pre-release: $PRE), build ${{ github.run_number }}"
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -21,12 +58,10 @@ jobs:
         with:
           channel: stable
           cache: true
-      - name: Build release APK
-        # Version code = run number, so each CI build is newer than the last.
-        # The app reads version.json to find a new release (self-update).
+      - name: Test and build APKs
         run: |
           N=${{ github.run_number }}
-          V="1.0.$N"
+          V="${{ steps.ver.outputs.name }}"
           flutter pub get
           flutter test
           flutter build apk --release --build-number=$N --build-name=$V
@@ -37,24 +72,42 @@ jobs:
           {
             "versionCode": $N,
             "versionName": "$V",
+            "prerelease": ${{ steps.ver.outputs.pre }},
             "sha256Arm64": "$(sha256sum Gundil-AutoGate-arm64.apk | cut -d' ' -f1)",
             "sha256Universal": "$(sha256sum Gundil-AutoGate-universal.apk | cut -d' ' -f1)"
           }
           JSON
           cat version.json
+      - name: Release notes
+        run: |
+          if [ "${{ steps.ver.outputs.pre }}" = "true" ]; then
+            # Pre-release: the notes of this pre-release in releases.md.
+            H="### v${{ steps.ver.outputs.name }}"; END='^##'
+          else
+            # Production: the concluded notes of this version in releases.md.
+            H="## v${{ steps.ver.outputs.name }}"; END='^## '
+          fi
+          awk -v h="$H" -v e="$END" '
+            on && $0 ~ e { exit }
+            on { print }
+            $0 == h || index($0, h " ") == 1 { on = 1 }
+          ' releases.md > notes.md
+          if [ ! -s notes.md ]; then echo "No notes in releases.md for $H." > notes.md; fi
+          cat notes.md
       - uses: actions/upload-artifact@v4
         with:
           name: Gundil-AutoGate-apk
           path: Gundil-AutoGate-*.apk
-      # One release per version, with tag v1.0.<run number>. Marked as the latest release.
-      - name: Publish versioned release
+      - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.${{ github.run_number }}
+          tag_name: v${{ steps.ver.outputs.name }}
           target_commitish: ${{ github.sha }}
-          name: Gundil AutoGate v1.0.${{ github.run_number }}
+          name: Gundil AutoGate v${{ steps.ver.outputs.name }}
+          body_path: notes.md
           generate_release_notes: true
-          make_latest: true
+          prerelease: ${{ steps.ver.outputs.pre == 'true' }}
+          make_latest: ${{ steps.ver.outputs.pre == 'true' && 'false' || 'true' }}
           files: |
             Gundil-AutoGate-*.apk
             version.json

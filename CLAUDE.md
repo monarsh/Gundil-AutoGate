@@ -10,19 +10,33 @@ Reply language: English.
 6. No preamble, idioms or empty sentences.
 7. Do not repeat the user's question.
 
-## Git workflow
-1. For every fix and change, update `README.md` and `HANDOVER.md` first.
-2. Commit the change.
-3. Push to the `main` branch.
-4. Publish a new release after every change. Do not ask. Self-update needs a new release.
-5. Each push to `main` starts the "Build APK" workflow. It publishes release `v1.0.<run number>`.
-6. Wait for the workflow. Check that it passed and that the new release is marked Latest.
-7. If a fix fails the build, fix it and push again until a release is published.
-8. If no push is needed, start the workflow by hand (workflow_dispatch).
-9. For every release, add the fixes and changes to "Release notes" in `README.md`.
-10. Use the next run number as the version. Check it: last run number + 1.
+## Versions (semantic versioning)
+1. Versions are `MAJOR.MINOR.PATCH`. MAJOR: breaking change. MINOR: new feature. PATCH: fix.
+2. The target version is `version:` in `pubspec.yaml`. Raise it to match the largest change since the last production.
+3. Every fix and change is published as a tagged pre-release `vX.Y.Z-pre.N`. Do not ask.
+4. Publish a production release `vX.Y.Z` only when the owner asks.
+5. A production release concludes all pre-releases of `X.Y.Z`.
+6. After a production release, raise `version:` in `pubspec.yaml` before the next change.
 
-## Builds
-1. Build APKs only on the GitHub-hosted runner (`runs-on: ubuntu-latest`).
-2. Do not build release APKs in the Claude session. Send the user the APK from the GitHub release.
-3. Local checks are allowed: `flutter analyze`, `flutter test` and the README screenshot test.
+## After every fix and change
+1. Add the change to `releases.md`, under "### vX.Y.Z-pre.N" in "Next production".
+   N = number of existing `vX.Y.Z-pre.*` tags + 1.
+2. Update `README.md` if the use, setup or structure changes.
+3. Update `HANDOVER.md`: "Current status" for a new session, and a change log entry.
+4. Commit and push to `main`.
+5. Push to `main` starts "Build APK". It publishes the pre-release. Wait for it. Check that it passed.
+6. If the build fails, fix it and push again until the pre-release is published.
+
+## Production release (only on the owner's request)
+1. In `releases.md`, rename "## Next production: vX.Y.Z (not released)" to "## vX.Y.Z (production, <date>)".
+2. Write concluded notes at the top of that section: all fixes and changes of its pre-releases.
+3. Update `HANDOVER.md`. Commit and push. (This push makes one more pre-release.)
+4. Start "Build APK" with input `production=true` (workflow_dispatch). Check the release is marked Latest.
+5. Raise `version:` in `pubspec.yaml` for the next changes. Add a new "Next production" section.
+
+## Runners
+1. Public repository: use the GitHub-hosted runner (`runs-on: ubuntu-latest`).
+2. Private repository: use a self-hosted runner (`runs-on: self-hosted`).
+3. Check: `gh api repos/monarsh/Gundil-AutoGate --jq .visibility`.
+4. Do not build release APKs in the Claude session. Send the user the APK from the GitHub release.
+5. Local checks are allowed: `flutter analyze`, `flutter test` and the README screenshot test.

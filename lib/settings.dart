@@ -79,6 +79,10 @@ class AppSettings {
   String get deviceId => _sp.getString('tuya_device_id') ?? '';
   set deviceId(String v) => _sp.setString('tuya_device_id', v.trim());
 
+  /// Self-update also installs pre-releases. Key shared with [Updater.prereleaseKey].
+  bool get updatePrerelease => _sp.getBool('update_prerelease') ?? true;
+  set updatePrerelease(bool v) => _sp.setBool('update_prerelease', v);
+
   bool get confirmOpen => _sp.getBool('confirm_open') ?? false;
   set confirmOpen(bool v) => _sp.setBool('confirm_open', v);
 

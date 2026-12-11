@@ -49,6 +49,7 @@ class _SettingsPageState extends State<SettingsPage> {
   late String _deviceName = s.button(GateAction.values.first).deviceName;
   late bool _forceTcp = s.forceTcp;
   late bool _confirmOpen = s.confirmOpen;
+  late bool _updatePre = s.updatePrerelease;
   late String _endpoint = TuyaClient.regions.containsValue(s.endpoint)
       ? s.endpoint
       : TuyaClient.regions.values.first;
@@ -85,6 +86,7 @@ class _SettingsPageState extends State<SettingsPage> {
     s.accessId = _accessId.text;
     s.accessSecret = _secret.text;
     s.confirmOpen = _confirmOpen;
+    s.updatePrerelease = _updatePre;
     final id = _deviceId.text.trim();
     if (id != s.deviceId) _deviceName = '';
     s.deviceId = id;
@@ -372,9 +374,18 @@ class _SettingsPageState extends State<SettingsPage> {
                   style: TextStyle(color: Colors.grey.shade400),
                 ),
               ),
-              const SizedBox(height: 8),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: const Text('Pre-release updates'),
+                subtitle: const Text('Off = production versions only'),
+                value: _updatePre,
+                onChanged: (v) => setState(() => _updatePre = v),
+              ),
               OutlinedButton.icon(
-                onPressed: () => Updater.check(context, silent: false),
+                onPressed: () async {
+                  await _save();
+                  if (context.mounted) Updater.check(context, silent: false);
+                },
                 icon: const Icon(Icons.system_update),
                 label: const Text('Check for update'),
               ),

@@ -5,13 +5,17 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:ota_update/ota_update.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
-/// Self-update from the latest GitHub release (tag v1.0.<n>).
-/// CI uploads version.json and the APKs to each release.
+/// Self-update from GitHub releases.
+/// CI uploads version.json and the APKs to each release (pre-release and production).
+/// The setting "Pre-release updates" selects which releases the app installs.
 class Updater {
-  // GitHub redirects this path to the release marked as latest.
-  static const _base =
-      'https://github.com/monarsh/Gundil-AutoGate/releases/latest/download';
+  static const _api =
+      'https://api.github.com/repos/monarsh/Gundil-AutoGate/releases?per_page=30';
+
+  /// Settings key: true = install pre-releases too, false = production only.
+  static const prereleaseKey = 'update_prerelease';
 
   static bool _running = false;
   static DateTime? _lastCheck;
@@ -36,15 +40,23 @@ class Updater {
       final info = await PackageInfo.fromPlatform();
       // Split APKs add an ABI offset (1000, 2000, 4000) to the version code. Remove it.
       final current = (int.tryParse(info.buildNumber) ?? 0) % 1000;
-      final res = await http
+      final sp = await SharedPreferences.getInstance();
+      final includePre = sp.getBool(prereleaseKey) ?? true;
+      final list = await http
           .get(
-            Uri.parse(
-              '$_base/version.json?t=${DateTime.now().millisecondsSinceEpoch}',
-            ),
+            Uri.parse(_api),
+            headers: {'Accept': 'application/vnd.github+json'},
           )
+          .timeout(const Duration(seconds: 10));
+      if (list.statusCode != 200) throw Exception('HTTP ${list.statusCode}');
+      final assets = pickRelease(jsonDecode(list.body) as List, includePre);
+      if (assets == null) throw Exception('No release found');
+      final res = await http
+          .get(Uri.parse(assets['version.json']!))
           .timeout(const Duration(seconds: 10));
       if (res.statusCode != 200) throw Exception('HTTP ${res.statusCode}');
       final j = jsonDecode(res.body) as Map<String, dynamic>;
+      j['assets'] = assets;
       final latest = (j['versionCode'] as num).toInt();
       final name = j['versionName'].toString();
 
@@ -58,7 +70,8 @@ class Updater {
         builder: (c) => AlertDialog(
           title: const Text('Update available'),
           content: Text(
-            'Version $name is available. You have ${info.version}.\nInstall it now?',
+            'Version $name${j['prerelease'] == true ? ' (pre-release)' : ''} is available. '
+            'You have ${info.version}.\nInstall it now?',
           ),
           actions: [
             TextButton(
@@ -79,6 +92,22 @@ class Updater {
     } finally {
       _running = false;
     }
+  }
+
+  /// Returns the asset URLs (file name -> URL) of the newest release that has
+  /// version.json. Skips drafts, and pre-releases if [includePre] is false.
+  /// GitHub lists releases newest first.
+  static Map<String, String>? pickRelease(List releases, bool includePre) {
+    for (final r in releases.cast<Map>()) {
+      if (r['draft'] == true) continue;
+      if (r['prerelease'] == true && !includePre) continue;
+      final assets = <String, String>{
+        for (final a in ((r['assets'] as List?) ?? []).cast<Map>())
+          a['name'].toString(): a['browser_download_url'].toString(),
+      };
+      if (assets.containsKey('version.json')) return assets;
+    }
+    return null;
   }
 
   static Future<void> _install(
@@ -118,8 +147,10 @@ class Updater {
     );
 
     try {
+      final url = (j['assets'] as Map)[file]?.toString();
+      if (url == null) throw Exception('$file is not in the release');
       await for (final ev in ota.execute(
-        '$_base/$file',
+        url,
         destinationFilename: file,
         sha256checksum: (sha == null || sha.isEmpty) ? null : sha,
       )) {

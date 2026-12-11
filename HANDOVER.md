@@ -1,6 +1,43 @@
 # Handover
 
+## Current status (read this first)
+- App: Flutter Android app `com.gundil.autogate`. RTSP camera view and 2 Tuya (Smart Life) gate buttons.
+- Repository: `monarsh/Gundil-AutoGate`, public. Work on `main`. Rules: `CLAUDE.md`.
+- Last production release: v1.0.26 (before semantic versioning).
+- Next production: v1.1.0 (target in `pubspec.yaml`). Pre-releases: v1.1.0-pre.N. Notes: `releases.md`.
+- CI: `.github/workflows/build-apk.yml` on the GitHub-hosted runner.
+  - Push to `main`: tagged pre-release `vX.Y.Z-pre.N`.
+  - Run workflow with `production=true`: production `vX.Y.Z`, marked Latest.
+- Self-update: GitHub releases API. Setting "Pre-release updates" (default on).
+- Phones on v1.0.26 or older do not see pre-releases. They need one manual install of v1.1.0-pre.1 or newer.
+- Not tested on a real phone with a real camera and Tuya switch.
+- Open points: signing key is in the public repo; switch list API not tested with a real Tuya project.
+
+## Technical notes
+- Signing key: `android/app/autogate.keystore`, password `autogate`. The key is in the repo so every build can update the app.
+- The repo is public. Anyone can read the signing key and sign an APK as this app. Self-update only downloads from this repo, so the risk is low. For more safety, make a new key, keep it in GitHub Secrets and remove it from the repo.
+- Settings (including Access Secret) are in SharedPreferences, not encrypted.
+- Tuya control needs internet. No local LAN control.
+- Flutter 3.50.2, Dart 3.14.2.
+- The video stops when the app goes to the background and starts again on resume.
+
+## Next steps
+- Test on a phone with a real camera and switch.
+- Consider Tuya local LAN control (no cloud) for unstable internet.
+- Consider a home screen widget to open the gate.
+- Consider support for more than one camera.
+
 ## Change log
+### 2026-12-11 (semantic versioning and pre-releases, v1.1.0-pre.1)
+- New rules in `CLAUDE.md`: semantic versioning, a tagged pre-release for every change, production only on request.
+- CI: target version from `pubspec.yaml` (now 1.1.0). Push makes `vX.Y.Z-pre.N` (GitHub pre-release, not Latest).
+- CI: workflow_dispatch input `production` makes `vX.Y.Z` (marked Latest). CI fails if `vX.Y.Z` already exists.
+- CI: release body comes from `releases.md` (pre-release section or production section).
+- CI: `concurrency: release`, so two builds do not take the same pre-release number.
+- Self-update: reads `api.github.com/repos/.../releases`, picks the newest release with `version.json`.
+  Setting "Pre-release updates" off skips pre-releases. Tests: `test/updater_test.dart`.
+- Release notes move from `README.md` to `releases.md`. Old notes are the v1.0.26 production section.
+
 ### 2026-12-07 (GitHub-hosted runner only, v1.0.26)
 - `CLAUDE.md`: build APKs only on the GitHub-hosted runner. Claude sessions download the APK from the release.
 - The workflow already uses `runs-on: ubuntu-latest`. No workflow change.
@@ -142,22 +179,3 @@
 
 ### 2026-12-05
 - Add `CLAUDE.md`, `README.md` and `HANDOVER.md`.
-
-## Current status
-- Signed release APK builds (local build verified with apksigner).
-- Not tested on a real phone, camera or Tuya switch.
-- The switch list API is not tested with a real Tuya project.
-
-## Technical notes
-- Signing key: `android/app/autogate.keystore`, password `autogate`. The key is in the repo so every build can update the app.
-- The repo is public. Anyone can read the signing key and sign an APK as this app. Self-update only downloads from this repo, so the risk is low. For more safety, make a new key, keep it in GitHub Secrets and remove it from the repo.
-- Settings (including Access Secret) are in SharedPreferences, not encrypted.
-- Tuya control needs internet. No local LAN control.
-- Flutter 3.50.2, Dart 3.14.2.
-- The video stops when the app goes to the background and starts again on resume.
-
-## Next steps
-- Test on a phone with a real camera and switch.
-- Consider Tuya local LAN control (no cloud) for unstable internet.
-- Consider a home screen widget to open the gate.
-- Consider support for more than one camera.

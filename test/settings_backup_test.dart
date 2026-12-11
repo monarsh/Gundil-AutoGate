@@ -13,7 +13,13 @@ void main() {
     await s.saveButton(
       GateAction.doubleGate,
       GateButtonConfig(
-          deviceId: 'dev1', deviceName: 'Gate', code: 'switch_2', switchName: 'Big', value: 'true', pulseMs: 700),
+        deviceId: 'dev1',
+        deviceName: 'Gate',
+        code: 'switch_2',
+        switchName: 'Big',
+        value: 'true',
+        pulseMs: 700,
+      ),
     );
     final json = s.exportJson();
 
@@ -26,7 +32,10 @@ void main() {
     expect(s.forceTcp, false);
     expect(s.accessSecret, 'secret');
     final b = s.button(GateAction.doubleGate);
-    expect([b.deviceId, b.deviceName, b.code, b.switchName, b.pulseMs], ['dev1', 'Gate', 'switch_2', 'Big', 700]);
+    expect(
+      [b.deviceId, b.deviceName, b.code, b.switchName, b.pulseMs],
+      ['dev1', 'Gate', 'switch_2', 'Big', 700],
+    );
   });
 
   test('import rejects other JSON', () async {

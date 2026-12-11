@@ -13,57 +13,8 @@ The camera image is a fake RTSP feed for the screenshots.
 
 Make new screenshots: run `flutter test --update-goldens test_screenshots/`.
 
-## Release notes
-Newest first. Each release lists its fixes and changes.
-
-### v1.0.26
-- Rule: build all APKs on the GitHub-hosted runner only. No local release builds.
-
-### v1.0.25
-- README: add these release notes. Each new release adds its fixes and changes here.
-
-### v1.0.24
-- Rule: publish a new release after every change, so self-update always finds it.
-
-### v1.0.23
-- Settings: add a Device ID field after Access Secret. Both gate buttons use this device.
-- Settings: "Load switches" shows the device name and loads its switches by name.
-- Remove the device list ("Load devices"). It did not work.
-
-### v1.0.21 and v1.0.22
-- README: add portrait and landscape screenshots with a fake RTSP camera.
-- Fix an analyzer warning in the screenshot test.
-
-### v1.0.20
-- Settings > Backup: import and export all settings (file, copy and paste).
-- CI runs the tests before each build.
-
-### v1.0.19
-- Landscape layout for car head units: video on the left, gate buttons on the right.
-
-### v1.0.17 and v1.0.18
-- Each build publishes a release with tag `v1.0.<n>` and release notes.
-- Self-update reads the release marked Latest.
-- Remove the old `latest` tag release from CI.
-
-### v1.0.15 and v1.0.16
-- Rebuilds with no code change (self-update test, universal APK).
-
-### v1.0.14
-- Check for update every hour and on return to the app.
-- Add an update button to the top bar.
-
-### v1.0.13
-- Fix: arm64 phones did not see updates (version code offset).
-
-### v1.0.12
-- Add self-update from GitHub releases.
-
-### v1.0.0 (before version numbers)
-- Flutter app: RTSP camera, Smart Life (Tuya) gate buttons, snapshot, fullscreen.
-- Button A (double gate) and Button B (single gate) with remote symbols, both blue.
-- New logo, launcher icons and splash screen.
-- Select Tuya switch by name. Signed release APKs (arm64 and universal).
+## Releases and versions
+See [releases.md](releases.md) for all release notes.
 
 ## Features
 - Live RTSP video (media_kit / libmpv). Automatic reconnect when the stream drops.
@@ -82,14 +33,16 @@ Newest first. Each release lists its fixes and changes.
 - Smart Life device status: online or offline, for each device the buttons use.
 
 ## Download the APK
-- Open **Releases** on GitHub. Open the release marked **Latest** (tag `v1.0.<n>`).
-- Direct link: https://github.com/monarsh/Gundil-AutoGate/releases/latest
+- Production: open the release marked **Latest** (tag `vX.Y.Z`): https://github.com/monarsh/Gundil-AutoGate/releases/latest
+- Pre-release (newest changes): open the newest release marked **Pre-release** (tag `vX.Y.Z-pre.N`): https://github.com/monarsh/Gundil-AutoGate/releases
 - Download `Gundil-AutoGate-arm64.apk` (about 31 MB) for most phones.
 - Download `Gundil-AutoGate-universal.apk` (about 94 MB) if the arm64 APK does not install.
 - All APKs are signed release builds. Each new APK installs as an update.
 
 ## Self-update
-1. The app checks the latest release for `version.json` at start and every hour while open. After the app returns from the background, it checks if an hour passed.
+1. The app reads the GitHub releases list at start and every hour while open. After the app returns from the background, it checks if an hour passed.
+   - "Pre-release updates" on (default): the newest release, pre-release or production.
+   - "Pre-release updates" off: the newest production release only.
 2. If `versionCode` is higher than the app build number (without the split-APK ABI offset), the app shows "Update available".
 3. Tap **Update**. The app downloads the arm64 APK (or the universal APK on other CPUs).
 4. The app checks the SHA-256 of the download.
@@ -97,7 +50,7 @@ Newest first. Each release lists its fixes and changes.
 6. Tap **Install** in the Android installer.
 
 Check by hand: tap the update icon in the top bar, or Settings > App update > **Check for update**.
-CI sets the version: build number = GitHub run number, version name = `1.0.<run number>`.
+Change the channel: Settings > App update > **Pre-release updates**.
 
 ## Backup settings
 1. Open Settings > Backup.
@@ -108,12 +61,13 @@ CI sets the version: build number = GitHub run number, version name = `1.0.<run 
 The export includes the Tuya Access Secret. Keep the file private.
 
 ## Releases
-- APKs are built only on the GitHub-hosted runner (`ubuntu-latest`).
-- Each CI build makes a release with tag `v1.0.<run number>`, release notes and the APKs.
-- That release is marked **Latest**. The app reads updates from `releases/latest/download/`.
-- Every change pushed to `main` publishes a new release, so self-update always gets it.
-- Start a release by hand: GitHub > Actions > Build APK > **Run workflow**.
-- GitHub Actions builds a new APK for each push to `main`.
+- Versions follow semantic versioning. See [releases.md](releases.md).
+- The target version is `version:` in `pubspec.yaml` (for example `1.1.0`).
+- Each push to `main` publishes a tagged pre-release `vX.Y.Z-pre.N`.
+- Production `vX.Y.Z`: GitHub > Actions > Build APK > **Run workflow** > tick **production**. Only on the owner's request.
+- After a production release, raise `version:` in `pubspec.yaml`. CI refuses a version that is already production.
+- Android version code: GitHub run number. Version name: the release version.
+- APKs are built on the GitHub-hosted runner (`ubuntu-latest`), because the repository is public.
 - Android 7.0 (API 24) or newer.
 
 ## RTSP camera setup
@@ -173,12 +127,14 @@ Common errors:
 - `test/settings_backup_test.dart`: export and import test.
 - `test_screenshots/`: README screenshot test and the fake camera image (`fake_cam.png`).
 - `docs/screenshots/`: README screenshots.
-- `lib/updater.dart`: self-update from the latest GitHub release.
+- `lib/updater.dart`: self-update from GitHub releases (pre-release or production).
 - `lib/tuya.dart`: Tuya Cloud OpenAPI client (HMAC-SHA256 signature).
 - `android/`: Android project. Signing key: `android/app/autogate.keystore`.
-- `.github/workflows/build-apk.yml`: builds the APKs, writes `version.json` and publishes the release `v1.0.<n>`.
+- `.github/workflows/build-apk.yml`: tests, builds the APKs, writes `version.json` and publishes a pre-release or a production release.
+- `test/updater_test.dart`: release selection test.
 
 ## Documents
 - `README.md`: project description.
-- `HANDOVER.md`: change log and handover status.
+- `releases.md`: release notes (pre-releases and production).
+- `HANDOVER.md`: handover status and change log.
 - `CLAUDE.md`: Claude work rules.
