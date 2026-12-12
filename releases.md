@@ -9,6 +9,16 @@ Versions follow semantic versioning: `MAJOR.MINOR.PATCH` (https://semver.org).
 ## Next production: v1.1.0 (not released)
 Pre-releases since v1.0.26, newest first.
 
+### v1.1.0-pre.2
+- Battery saver (Settings > Power): Auto (on battery or Android battery saver), Always on, or Off.
+- Battery saver stops the video after 2 minutes without a touch (configurable). A touch starts it again.
+- Battery saver can use a low-resolution sub-stream RTSP URL.
+- Battery saver stops the hourly update checks.
+- Keep screen on: While charging (default, for car head units), Always, or Off.
+- Camera retry backs off: 3, 6, 12 ... up to 60 s (120 s with battery saver). Before: every 3 s.
+- The video stops while Settings is open.
+- Top bar shows a battery saver icon when the saver is on.
+
 ### v1.1.0-pre.1
 - New release flow: semantic versioning, a tagged pre-release for every change, production release on request.
 - Self-update reads pre-releases. New setting: Settings > App update > "Pre-release updates" (on by default). Off = production only.

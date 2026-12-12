@@ -9,6 +9,7 @@
   - Push to `main`: tagged pre-release `vX.Y.Z-pre.N`.
   - Run workflow with `production=true`: production `vX.Y.Z`, marked Latest.
 - Self-update: GitHub releases API. Setting "Pre-release updates" (default on).
+- Power: `lib/power.dart` (packages `battery_plus`, `wakelock_plus`). Settings > Power.
 - Phones on v1.0.26 or older do not see pre-releases. They need one manual install of v1.1.0-pre.1 or newer.
 - Not tested on a real phone with a real camera and Tuya switch.
 - Open points: signing key is in the public repo; switch list API not tested with a real Tuya project.
@@ -28,6 +29,17 @@
 - Consider support for more than one camera.
 
 ## Change log
+### 2026-12-12 (power management, v1.1.0-pre.2)
+- New `lib/power.dart`: `PowerMonitor` watches battery state and Android battery saver. `PowerState` holds the rules.
+- Battery state "unknown" counts as external power (head units without battery).
+- Settings keys: `power_saver` (auto/on/off), `power_screen` (charging/always/off), `power_idle_minutes` (default 2), `power_rtsp_url`.
+- Home: idle timer stops the player with saver on. `Listener` on the whole page resets it. Touch resumes the video.
+- Home: saver uses `power_rtsp_url` if set. Saver change restarts the stream.
+- Home: wakelock follows "Keep screen on". Wakelock off when the app goes to the background.
+- Home: retry back-off 3 s doubling, max 60 s (120 s saver). Reset on first video frame and on resume.
+- Home: player stops while Settings is open. Hourly update check skipped with saver on.
+- Tests: `test/power_test.dart`. Version target stays 1.1.0 (new features, MINOR).
+
 ### 2026-12-11 (semantic versioning and pre-releases, v1.1.0-pre.1)
 - New rules in `CLAUDE.md`: semantic versioning, a tagged pre-release for every change, production only on request.
 - CI: target version from `pubspec.yaml` (now 1.1.0). Push makes `vX.Y.Z-pre.N` (GitHub pre-release, not Latest).

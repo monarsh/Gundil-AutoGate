@@ -45,6 +45,8 @@ dependencies:
   ota_update: ^7.1.0
   package_info_plus: ^10.2.2
   file_picker: ^13.4.1
+  battery_plus: ^7.1.2
+  wakelock_plus: ^1.8.0
 dev_dependencies:
   flutter_test:
     sdk: flutter

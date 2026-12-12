@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'power.dart';
 import 'tuya.dart';
 
 /// Gate buttons, as on the gate remote. The order is the order on the home screen.
@@ -82,6 +83,28 @@ class AppSettings {
   /// Self-update also installs pre-releases. Key shared with [Updater.prereleaseKey].
   bool get updatePrerelease => _sp.getBool('update_prerelease') ?? true;
   set updatePrerelease(bool v) => _sp.setBool('update_prerelease', v);
+
+  // ---------- Power ----------
+
+  SaverMode get saverMode => SaverMode.values.firstWhere(
+    (m) => m.name == _sp.getString('power_saver'),
+    orElse: () => SaverMode.auto,
+  );
+  set saverMode(SaverMode v) => _sp.setString('power_saver', v.name);
+
+  ScreenMode get screenMode => ScreenMode.values.firstWhere(
+    (m) => m.name == _sp.getString('power_screen'),
+    orElse: () => ScreenMode.charging,
+  );
+  set screenMode(ScreenMode v) => _sp.setString('power_screen', v.name);
+
+  /// Battery saver: stop the video after this many minutes without a touch. 0 = never.
+  int get idleMinutes => _sp.getInt('power_idle_minutes') ?? 2;
+  set idleMinutes(int v) => _sp.setInt('power_idle_minutes', v < 0 ? 0 : v);
+
+  /// Battery saver: low-resolution camera stream (sub-stream). Empty = main stream.
+  String get saverRtspUrl => _sp.getString('power_rtsp_url') ?? '';
+  set saverRtspUrl(String v) => _sp.setString('power_rtsp_url', v.trim());
 
   bool get confirmOpen => _sp.getBool('confirm_open') ?? false;
   set confirmOpen(bool v) => _sp.setBool('confirm_open', v);

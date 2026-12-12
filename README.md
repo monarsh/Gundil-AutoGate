@@ -26,6 +26,7 @@ See [releases.md](releases.md) for all release notes.
 - Pulse mode: the app sends `true`, then `false` after the set time.
 - Snapshot from the video. Snapshots go to the `AutoGate` album.
 - Fullscreen (landscape). Double-tap or Back to exit.
+- Power management: battery saver, idle video stop, sub-stream, keep screen on while charging.
 - Import and export all settings: to a JSON file, or by copy and paste.
 - Landscape layout for car head units and tablets: video on the left, gate buttons stacked on the right.
 - Optional confirmation before a gate button sends.
@@ -51,6 +52,20 @@ See [releases.md](releases.md) for all release notes.
 
 Check by hand: tap the update icon in the top bar, or Settings > App update > **Check for update**.
 Change the channel: Settings > App update > **Pre-release updates**.
+
+## Power and battery saver
+Settings > Power:
+- **Battery saver**: Auto (default), Always on, or Off.
+  - Auto turns on when the device runs on battery, or when Android battery saver is on.
+  - A car head unit with no battery counts as external power, so Auto stays off there.
+- With battery saver on:
+  - The video stops after the idle time without a touch (default 2 minutes, 0 = never). Tap to start it again.
+  - The app uses the **sub-stream RTSP URL**, if set (for example `.../stream2`, low resolution).
+  - The app checks for updates only at start and by hand.
+  - The top bar shows a green battery saver icon.
+- **Keep screen on**: While charging (default), Always, or Off.
+- Always: the video stops in the background and while Settings is open.
+- Always: a broken camera stream retries at 3, 6, 12 ... seconds, up to 60 s (120 s with battery saver).
 
 ## Backup settings
 1. Open Settings > Backup.
@@ -127,11 +142,13 @@ Common errors:
 - `test/settings_backup_test.dart`: export and import test.
 - `test_screenshots/`: README screenshot test and the fake camera image (`fake_cam.png`).
 - `docs/screenshots/`: README screenshots.
+- `lib/power.dart`: battery state, battery saver and keep-screen-on rules.
 - `lib/updater.dart`: self-update from GitHub releases (pre-release or production).
 - `lib/tuya.dart`: Tuya Cloud OpenAPI client (HMAC-SHA256 signature).
 - `android/`: Android project. Signing key: `android/app/autogate.keystore`.
 - `.github/workflows/build-apk.yml`: tests, builds the APKs, writes `version.json` and publishes a pre-release or a production release.
 - `test/updater_test.dart`: release selection test.
+- `test/power_test.dart`: battery saver rules test.
 
 ## Documents
 - `README.md`: project description.

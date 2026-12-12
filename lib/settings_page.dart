@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 import 'gate_icons.dart';
+import 'power.dart';
 import 'settings.dart';
 import 'tuya.dart';
 import 'updater.dart';
@@ -50,6 +51,10 @@ class _SettingsPageState extends State<SettingsPage> {
   late bool _forceTcp = s.forceTcp;
   late bool _confirmOpen = s.confirmOpen;
   late bool _updatePre = s.updatePrerelease;
+  late SaverMode _saverMode = s.saverMode;
+  late ScreenMode _screenMode = s.screenMode;
+  late final _idle = TextEditingController(text: s.idleMinutes.toString());
+  late final _saverUrl = TextEditingController(text: s.saverRtspUrl);
   late String _endpoint = TuyaClient.regions.containsValue(s.endpoint)
       ? s.endpoint
       : TuyaClient.regions.values.first;
@@ -87,6 +92,10 @@ class _SettingsPageState extends State<SettingsPage> {
     s.accessSecret = _secret.text;
     s.confirmOpen = _confirmOpen;
     s.updatePrerelease = _updatePre;
+    s.saverMode = _saverMode;
+    s.screenMode = _screenMode;
+    s.idleMinutes = int.tryParse(_idle.text.trim()) ?? 2;
+    s.saverRtspUrl = _saverUrl.text;
     final id = _deviceId.text.trim();
     if (id != s.deviceId) _deviceName = '';
     s.deviceId = id;
@@ -332,6 +341,49 @@ class _SettingsPageState extends State<SettingsPage> {
                 style: TextStyle(color: Colors.grey.shade400, fontSize: 13),
               ),
               for (final e in _buttons.entries) _buttonCard(e.key, e.value),
+              header('Power'),
+              DropdownButtonFormField<SaverMode>(
+                initialValue: _saverMode,
+                decoration: const InputDecoration(labelText: 'Battery saver'),
+                items: [
+                  for (final m in SaverMode.values)
+                    DropdownMenuItem(value: m, child: Text(m.label)),
+                ],
+                onChanged: (v) => setState(() => _saverMode = v ?? _saverMode),
+              ),
+              TextField(
+                controller: _idle,
+                keyboardType: TextInputType.number,
+                decoration: const InputDecoration(
+                  labelText: 'Battery saver: stop video after (minutes)',
+                  helperText:
+                      'No touch for this time stops the video. 0 = never.',
+                ),
+              ),
+              TextField(
+                controller: _saverUrl,
+                keyboardType: TextInputType.url,
+                decoration: const InputDecoration(
+                  labelText: 'Battery saver: sub-stream RTSP URL (optional)',
+                  helperText: 'Low resolution stream. Empty = main stream.',
+                ),
+              ),
+              DropdownButtonFormField<ScreenMode>(
+                initialValue: _screenMode,
+                decoration: const InputDecoration(labelText: 'Keep screen on'),
+                items: [
+                  for (final m in ScreenMode.values)
+                    DropdownMenuItem(value: m, child: Text(m.label)),
+                ],
+                onChanged: (v) =>
+                    setState(() => _screenMode = v ?? _screenMode),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                'Battery saver also stops hourly update checks. '
+                'Auto = on when the device runs on battery or Android battery saver is on.',
+                style: TextStyle(color: Colors.grey.shade400, fontSize: 13),
+              ),
               header('Backup'),
               Text(
                 'Export saves all settings, including the Access Secret. Keep the file private.',
