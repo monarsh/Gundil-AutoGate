@@ -9,6 +9,14 @@ Versions follow semantic versioning: `MAJOR.MINOR.PATCH` (https://semver.org).
 ## Next production: v1.1.0 (not released)
 Pre-releases since v1.0.26, newest first.
 
+### v1.1.0-pre.3
+- Remove the battery saver mode from pre.2 (Settings > Power, idle stop, sub-stream, saver icon). The app uses less power by default.
+- Keep the screen on only with external power (charger, car head unit). On battery the Android screen timeout applies.
+- No audio decoding (`aid=no`). The video is muted, so the app does not spend CPU on audio.
+- Hardware video decoding is set on explicitly.
+- Camera retry backs off: 3, 6, 12 ... up to 60 s. Before pre.2: every 3 s.
+- The video stops in the background and while Settings is open.
+
 ### v1.1.0-pre.2
 - Battery saver (Settings > Power): Auto (on battery or Android battery saver), Always on, or Off.
 - Battery saver stops the video after 2 minutes without a touch (configurable). A touch starts it again.

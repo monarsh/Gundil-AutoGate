@@ -38,18 +38,20 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
   late final Player _player = Player();
-  late final VideoController _video = VideoController(_player);
+  // Hardware decoding (MediaCodec) on: much less power than software decoding.
+  // media_kit selects the best hwdec mode for the device.
+  late final VideoController _video = VideoController(
+    _player,
+    configuration: const VideoControllerConfiguration(
+      enableHardwareAcceleration: true,
+    ),
+  );
   final List<StreamSubscription> _subs = [];
   Timer? _retry;
   Timer? _updateTimer;
-  Timer? _idleTimer;
   TuyaClient? _tuya;
-  PowerMonitor? _power;
-  PowerState _ps = PowerState.unknown;
+  final _power = PowerMonitor();
   int _retryCount = 0;
-
-  /// Battery saver stopped the video after the idle time. A touch starts it again.
-  bool _idlePaused = false;
 
   bool _fullscreen = false;
   bool _videoReady = false;
@@ -60,8 +62,6 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
   AppSettings get s => widget.settings;
 
   bool get _demo => widget.demoVideo != null;
-
-  bool get _saver => _ps.saverActive(s.saverMode);
 
   @override
   void initState() {
@@ -84,22 +84,19 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     );
     _subs.add(
       _player.stream.completed.listen((done) {
-        if (done) _scheduleRetry('Stream ended. Retrying…');
+        if (done) _scheduleRetry('Stream ended.');
       }),
     );
-    final power = PowerMonitor();
-    _power = power;
-    _subs.add(power.changes.listen(_onPower));
-    power.start();
+    // Keep the screen on only with external power (charger, car head unit).
+    // On battery the screen follows the Android screen timeout.
+    _power.start(PowerMonitor.setWakelock);
     _applySettings();
-    _applyPower();
     // Check GitHub for a new release after the first frame, then every hour.
-    // Battery saver: no hourly checks (start and manual checks only).
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) Updater.check(context);
     });
     _updateTimer = Timer.periodic(Updater.interval, (_) {
-      if (mounted && !_saver) Updater.checkIfDue(context);
+      if (mounted) Updater.checkIfDue(context);
     });
   }
 
@@ -109,8 +106,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     WidgetsBinding.instance.removeObserver(this);
     _retry?.cancel();
     _updateTimer?.cancel();
-    _idleTimer?.cancel();
-    _power?.dispose();
+    _power.dispose();
     for (final sub in _subs) {
       sub.cancel();
     }
@@ -123,17 +119,14 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     // Stop the stream in the background. Start it again when the app returns.
     if (state == AppLifecycleState.paused) {
       _retry?.cancel();
-      _idleTimer?.cancel();
       _player.stop();
       PowerMonitor.setWakelock(false);
     } else if (state == AppLifecycleState.resumed) {
-      _idlePaused = false;
       _retryCount = 0;
-      _power?.refresh();
+      PowerMonitor.setWakelock(_power.external);
       _startVideo();
-      _applyPower();
       // The timer does not run in the background. Check on return if an hour passed.
-      if (!_saver) Updater.checkIfDue(context);
+      Updater.checkIfDue(context);
     }
   }
 
@@ -143,59 +136,11 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     _refreshDevice();
   }
 
-  // ---------- Power ----------
-
-  void _onPower(PowerState ps) {
-    final before = _saver;
-    setState(() => _ps = ps);
-    _applyPower();
-    // The saver stream URL depends on the saver state.
-    if (before != _saver && s.saverRtspUrl.isNotEmpty && !_idlePaused)
-      _startVideo();
-  }
-
-  /// Applies the screen setting and the idle timer.
-  void _applyPower() {
-    PowerMonitor.setWakelock(_ps.keepScreenOn(s.screenMode));
-    _resetIdle();
-  }
-
-  void _resetIdle() {
-    _idleTimer?.cancel();
-    if (_demo || _idlePaused || !_saver || s.idleMinutes <= 0) return;
-    _idleTimer = Timer(Duration(minutes: s.idleMinutes), _idleStop);
-  }
-
-  void _idleStop() {
-    if (!mounted) return;
-    _retry?.cancel();
-    _player.stop();
-    setState(() {
-      _idlePaused = true;
-      _videoReady = false;
-      _videoStatus = 'Video paused to save battery.\nTap to resume.';
-    });
-  }
-
-  /// Any touch: start the video again if the saver paused it, and restart the idle timer.
-  void _onUserTouch() {
-    if (_idlePaused) {
-      _idlePaused = false;
-      _retryCount = 0;
-      _startVideo();
-    }
-    _resetIdle();
-  }
-
   // ---------- Camera ----------
 
   Future<void> _startVideo() async {
     _retry?.cancel();
-    if (_idlePaused) return;
-    // Battery saver: use the sub-stream if one is set.
-    final url = _saver && s.saverRtspUrl.isNotEmpty
-        ? s.saverRtspUrl
-        : s.rtspUrl;
+    final url = s.rtspUrl;
     if (url.isEmpty) {
       await _player.stop();
       setState(() {
@@ -213,6 +158,8 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
       await native.setProperty('rtsp-transport', s.forceTcp ? 'tcp' : 'udp');
       await native.setProperty('network-timeout', '8');
       await native.setProperty('cache', 'no'); // Low latency for live view.
+      // No audio decoding: the gate view is muted, so do not spend CPU on audio.
+      await native.setProperty('aid', 'no');
     }
     await _player.setVolume(0);
     await _player.open(Media(url));
@@ -224,9 +171,9 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
       _videoReady = false;
       _videoStatus = msg;
     });
-    // Back off: 3, 6, 12 ... seconds, up to 60 s (120 s with battery saver).
-    final maxSeconds = _saver ? 120 : 60;
-    final seconds = (3 << _retryCount.clamp(0, 6)).clamp(3, maxSeconds);
+    // Back off: 3, 6, 12 ... seconds, up to 60 s. Fewer reconnects use less power
+    // when the camera is offline.
+    final seconds = (3 << _retryCount.clamp(0, 5)).clamp(3, 60);
     _retryCount++;
     setState(() => _videoStatus = '$msg\nRetry in $seconds s.');
     _retry?.cancel();
@@ -352,32 +299,20 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
   Future<void> _openSettings() async {
     // No video while Settings is open.
     _retry?.cancel();
-    _idleTimer?.cancel();
     await _player.stop();
     if (!mounted) return;
     await Navigator.push(
       context,
       MaterialPageRoute(builder: (_) => SettingsPage(settings: s)),
     );
-    _idlePaused = false;
     _retryCount = 0;
     _applySettings();
-    _applyPower();
   }
 
   // ---------- UI ----------
 
   @override
   Widget build(BuildContext context) {
-    // Any touch counts as activity for the battery saver idle timer.
-    return Listener(
-      behavior: HitTestBehavior.translucent,
-      onPointerDown: (_) => _onUserTouch(),
-      child: _buildPage(context),
-    );
-  }
-
-  Widget _buildPage(BuildContext context) {
     final video = _buildVideo();
     if (_fullscreen) {
       return PopScope(
@@ -416,14 +351,6 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
           ],
         ),
         actions: [
-          if (_saver)
-            const Tooltip(
-              message: 'Battery saver on',
-              child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: 8),
-                child: Icon(Icons.battery_saver, color: Color(0xFF30A46C)),
-              ),
-            ),
           IconButton(
             tooltip: 'Check for update',
             icon: const Icon(Icons.system_update),
@@ -486,10 +413,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  if (s.rtspUrl.isNotEmpty && !_idlePaused)
-                    const CircularProgressIndicator(),
-                  if (_idlePaused)
-                    const Icon(Icons.play_circle_outline, size: 56),
+                  if (s.rtspUrl.isNotEmpty) const CircularProgressIndicator(),
                   const SizedBox(height: 12),
                   Container(
                     color: Colors.black54,
