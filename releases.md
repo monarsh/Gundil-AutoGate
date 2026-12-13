@@ -9,6 +9,12 @@ Versions follow semantic versioning: `MAJOR.MINOR.PATCH` (https://semver.org).
 ## Next production: v1.1.0 (not released)
 Pre-releases since v1.0.26, newest first.
 
+### v1.1.0-pre.4
+- Fix: "Camera error: You can force it with '--force-seekable=yes'". The live view stopped and retried.
+- Cause: mpv seeks after a property change on a loaded stream. A live RTSP stream cannot seek. The app treated mpv's seek message as fatal.
+- The app now stops the player before it sets the stream properties.
+- Seek messages are not fatal. Player errors are ignored while video frames arrive.
+
 ### v1.1.0-pre.3
 - Remove the battery saver mode from pre.2 (Settings > Power, idle stop, sub-stream, saver icon). The app uses less power by default.
 - Keep the screen on only with external power (charger, car head unit). On battery the Android screen timeout applies.

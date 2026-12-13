@@ -36,6 +36,12 @@ class HomePage extends StatefulWidget {
   State<HomePage> createState() => _HomePageState();
 }
 
+// mpv reports some log messages as errors that do not stop the stream.
+bool isFatalPlayerError(String e) {
+  final t = e.toLowerCase();
+  return !(t.contains('seek') || t.contains('force-seekable'));
+}
+
 class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
   late final Player _player = Player();
   // Hardware decoding (MediaCodec) on: much less power than software decoding.
@@ -79,9 +85,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
         }
       }),
     );
-    _subs.add(
-      _player.stream.error.listen((e) => _scheduleRetry('Camera error: $e')),
-    );
+    _subs.add(_player.stream.error.listen(_onPlayerError));
     _subs.add(
       _player.stream.completed.listen((done) {
         if (done) _scheduleRetry('Stream ended.');
@@ -153,6 +157,9 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
       _videoReady = false;
       _videoStatus = 'Connecting to camera…';
     });
+    // Stop first: a property change on a loaded stream makes mpv seek,
+    // and a live RTSP stream cannot seek.
+    await _player.stop();
     final native = _player.platform;
     if (native is NativePlayer) {
       await native.setProperty('rtsp-transport', s.forceTcp ? 'tcp' : 'udp');
@@ -163,6 +170,12 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     }
     await _player.setVolume(0);
     await _player.open(Media(url));
+  }
+
+  void _onPlayerError(String e) {
+    // While frames arrive, the stream works. The "completed" event reports a real end.
+    if (_videoReady || !isFatalPlayerError(e)) return;
+    _scheduleRetry('Camera error: $e');
   }
 
   void _scheduleRetry(String msg) {

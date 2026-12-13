@@ -11,6 +11,7 @@
 - Self-update: GitHub releases API. Setting "Pre-release updates" (default on).
 - Power: `lib/power.dart` (packages `battery_plus`, `wakelock_plus`). No power settings. Screen on only with external power.
 - Phones on v1.0.26 or older do not see pre-releases. They need one manual install of v1.1.0-pre.1 or newer.
+- Player errors: `isFatalPlayerError` in `lib/home_page.dart` ignores mpv seek messages. Errors are ignored while frames arrive.
 - Not tested on a real phone with a real camera and Tuya switch.
 - Open points: signing key is in the public repo; switch list API not tested with a real Tuya project.
 
@@ -29,6 +30,12 @@
 - Consider support for more than one camera.
 
 ## Change log
+### 2026-12-13 (camera seek error fix, v1.1.0-pre.4)
+- Owner report: "Camera error: You can force it with '--force-seekable=yes'" on the live view.
+- Cause: media_kit forwards mpv `cplayer` error logs to `stream.error`. A seek on a live RTSP stream logs this message. Setting properties (such as `aid`) on a loaded stream makes mpv seek.
+- Fix: `_startVideo` stops the player before `setProperty`. `_onPlayerError` ignores seek messages and all errors while video is ready.
+- Test: `test/player_error_test.dart`.
+
 ### 2026-12-12 (power use without a saver mode, v1.1.0-pre.3)
 - The owner wants lower power use, not a battery saver mode. Remove all pre.2 saver code and settings.
 - Removed: `SaverMode`, `ScreenMode`, `PowerState`, Settings > Power, idle stop, sub-stream URL, saver icon.
