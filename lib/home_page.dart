@@ -270,6 +270,11 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     } finally {
       if (mounted) setState(() => _busy = null);
     }
+    // Read the gate state again after the press.
+    if (s.statusCode.isNotEmpty) {
+      await Future.delayed(const Duration(seconds: 2));
+      if (mounted && _busy == null) await _refreshDevice();
+    }
   }
 
   Future<void> _refreshDevice() async {
@@ -293,6 +298,19 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
         lines.add(info['online'] == true ? '$name: online' : '$name: offline');
       } catch (err) {
         lines.add('${e.value}: $err');
+      }
+    }
+    // Gate state from the status switch (for example "Mode gates Open/Close").
+    if (s.statusCode.isNotEmpty && s.deviceId.isNotEmpty) {
+      try {
+        final on = (await client.switchStates(s.deviceId))[s.statusCode];
+        if (on == null) {
+          lines.add('Gate: unknown (${s.statusCode} not found)');
+        } else {
+          lines.add('Gate: ${AppSettings.gateState(on, s.statusOnIsOpen)}');
+        }
+      } catch (err) {
+        lines.add('Gate: unknown ($err)');
       }
     }
     _setGateStatus(lines.join('\n'));

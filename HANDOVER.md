@@ -12,6 +12,7 @@
 - Power: `lib/power.dart` (packages `battery_plus`, `wakelock_plus`). No power settings. Screen on only with external power.
 - Phones on v1.0.26 or older do not see pre-releases. They need one manual install of v1.1.0-pre.1 or newer.
 - Player errors: `isFatalPlayerError` in `lib/home_page.dart` ignores mpv seek messages. Errors are ignored while frames arrive.
+- Gate status: settings `gate_status_code`, `gate_status_name`, `gate_status_on_open`. `AppSettings.gateState` is the if/else. `_refreshDevice` adds "Gate: open/closed" to the status line. No switch list on the home screen (owner request).
 - Not tested on a real phone with a real camera and Tuya switch.
 - Open points: signing key is in the public repo; switch list API not tested with a real Tuya project.
 
@@ -30,6 +31,13 @@
 - Consider support for more than one camera.
 
 ## Change log
+### 2026-12-14 (gate status switch, v1.1.0-pre.5)
+- Owner's Smart Life device has 4 channels: "2 Gate", "1 Gate", "1 Gate", "Mode gates Open/Close".
+- Owner wants the mode switch as a gate status in an if/else, not as a switch list on the home screen.
+- Added Settings > Gate status (status switch, "Switch ON means gate open"). Home status line shows "Gate: open/closed".
+- `TuyaClient.parseNames` reads list, map and wrapped-list results of `/multiple-names`. `TuyaClient.switchStates` reads bool DPs.
+- Tests: `test/gate_state_test.dart`, `test/tuya_names_test.dart`.
+
 ### 2026-12-13 (camera seek error fix, v1.1.0-pre.4)
 - Owner report: "Camera error: You can force it with '--force-seekable=yes'" on the live view.
 - Cause: media_kit forwards mpv `cplayer` error logs to `stream.error`. A seek on a live RTSP stream logs this message. Setting properties (such as `aid`) on a loaded stream makes mpv seek.

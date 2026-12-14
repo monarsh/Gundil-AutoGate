@@ -83,6 +83,26 @@ class AppSettings {
   bool get updatePrerelease => _sp.getBool('update_prerelease') ?? true;
   set updatePrerelease(bool v) => _sp.setBool('update_prerelease', v);
 
+  /// Switch that reports the gate state, for example "Mode gates Open/Close"
+  /// (switch_4). Empty = no gate status.
+  String get statusCode => _sp.getString('gate_status_code') ?? '';
+  set statusCode(String v) => _sp.setString('gate_status_code', v.trim());
+  String get statusName => _sp.getString('gate_status_name') ?? '';
+  set statusName(String v) => _sp.setString('gate_status_name', v);
+
+  /// True: switch ON = gate open. False: switch ON = gate closed.
+  bool get statusOnIsOpen => _sp.getBool('gate_status_on_open') ?? true;
+  set statusOnIsOpen(bool v) => _sp.setBool('gate_status_on_open', v);
+
+  /// Gate state from the status switch value: "open" or "closed".
+  static String gateState(bool switchOn, bool onIsOpen) {
+    if (switchOn == onIsOpen) {
+      return 'open';
+    } else {
+      return 'closed';
+    }
+  }
+
   bool get confirmOpen => _sp.getBool('confirm_open') ?? false;
   set confirmOpen(bool v) => _sp.setBool('confirm_open', v);
 
