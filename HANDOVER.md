@@ -12,7 +12,6 @@
 - Power: `lib/power.dart` (packages `battery_plus`, `wakelock_plus`). No power settings. Screen on only with external power.
 - Phones on v1.0.26 or older do not see pre-releases. They need one manual install of v1.1.0-pre.1 or newer.
 - Player errors: `isFatalPlayerError` in `lib/home_page.dart` ignores mpv seek messages. Errors are ignored while frames arrive.
-- Gate status: settings `gate_status_code`, `gate_status_name`, `gate_status_on_open`. `AppSettings.gateState` is the if/else. `_refreshDevice` adds "Gate: open/closed" to the status line. No switch list on the home screen (owner request).
 - Not tested on a real phone with a real camera and Tuya switch.
 - Open points: signing key is in the public repo; switch list API not tested with a real Tuya project.
 
@@ -31,6 +30,10 @@
 - Consider support for more than one camera.
 
 ## Change log
+### 2026-12-14 (revert gate status, v1.1.0-pre.6)
+- Owner: pre.5 gate status is not what they want. Reverted commit 6a38395. Code is as in pre.4.
+- Open: the owner wants the "Mode gates Open/Close" switch (switch_4) in an if/else condition. The exact logic is not clear yet. Ask before the next change.
+
 ### 2026-12-14 (gate status switch, v1.1.0-pre.5)
 - Owner's Smart Life device has 4 channels: "2 Gate", "1 Gate", "1 Gate", "Mode gates Open/Close".
 - Owner wants the mode switch as a gate status in an if/else, not as a switch list on the home screen.

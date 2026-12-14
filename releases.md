@@ -9,6 +9,9 @@ Versions follow semantic versioning: `MAJOR.MINOR.PATCH` (https://semver.org).
 ## Next production: v1.1.0 (not released)
 Pre-releases since v1.0.26, newest first.
 
+### v1.1.0-pre.6
+- Revert pre.5 (owner request): no Settings > Gate status, no "Gate: open/closed" line, `/multiple-names` parsing as in pre.4.
+
 ### v1.1.0-pre.5
 - New: Settings > Gate status. Select the switch that reports the gate state, for example "Mode gates Open/Close" (switch_4).
 - The home status line shows "Gate: open" or "Gate: closed". If switch ON = open setting: ON gives open, else closed.

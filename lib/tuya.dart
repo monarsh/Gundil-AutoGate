@@ -91,40 +91,21 @@ class TuyaClient {
         '/v1.0/devices/$deviceId/multiple-names',
         null,
       );
-      names.addAll(parseNames(r['result']));
+      final res = r['result'];
+      final list = res is List
+          ? res
+          : (res is Map ? (res['list'] ?? res['names'] ?? []) as List : []);
+      for (final n in list.cast<Map>()) {
+        final id = (n['identifier'] ?? n['code'] ?? '').toString();
+        final name = (n['name'] ?? '').toString();
+        if (id.isNotEmpty && name.isNotEmpty) names[id] = name;
+      }
     } catch (_) {}
     return [
       for (final e in codes.entries)
         TuyaSwitch(code: e.key, name: names[e.key] ?? e.value),
     ];
   }
-
-  /// Channel names from /multiple-names. Accepts a list of
-  /// {identifier|code, name} maps, a map of code -> name, or a map with a list.
-  static Map<String, String> parseNames(Object? res) {
-    final names = <String, String>{};
-    if (res is Map) {
-      final inner = res['list'] ?? res['names'] ?? res['multiple_names'];
-      if (inner != null) return parseNames(inner);
-      res.forEach((k, v) {
-        if (v is String && v.isNotEmpty) names[k.toString()] = v;
-      });
-    } else if (res is List) {
-      for (final n in res.whereType<Map>()) {
-        final id = (n['identifier'] ?? n['code'] ?? n['dp_code'] ?? '')
-            .toString();
-        final name = (n['name'] ?? n['value'] ?? '').toString();
-        if (id.isNotEmpty && name.isNotEmpty) names[id] = name;
-      }
-    }
-    return names;
-  }
-
-  /// On/off state of each boolean DP, for example {"switch_1": false}.
-  Future<Map<String, bool>> switchStates(String deviceId) async => {
-    for (final dp in (await status(deviceId)).whereType<Map>())
-      if (dp['value'] is bool) dp['code'].toString(): dp['value'] as bool,
-  };
 
   /// Device info: name, online, ...
   Future<Map<String, dynamic>> info(String deviceId) async =>

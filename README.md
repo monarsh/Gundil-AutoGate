@@ -101,8 +101,6 @@ The app uses the Tuya Cloud OpenAPI. You need a free Cloud project on the Tuya I
 8. In AutoGate, open Settings. Enter the data center, Access ID, Access Secret and Device ID.
 9. Tap **Load switches**. The app shows the device name and loads its switches by name.
 10. For each gate button, select the **Switch** by name. Select "None" to hide a button. Tap **Save**.
-11. Optional: under **Gate status**, select the switch that reports the gate state, for example "Mode gates Open/Close".
-    Set **Switch ON means gate open** to match the controller. The home screen then shows "Gate: open" or "Gate: closed".
 
 Switch names come from the Smart Life app. Rename a switch channel in Smart Life to change its name here.
 If the switch list does not load, open **Advanced** and enter the DP code by hand.

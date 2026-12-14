@@ -59,8 +59,6 @@ class _SettingsPageState extends State<SettingsPage> {
 
   /// Switches of the device, after "Load switches".
   List<TuyaSwitch>? _switches;
-  late String _statusCode = s.statusCode;
-  late bool _statusOnIsOpen = s.statusOnIsOpen;
   bool _showSecret = false;
   bool _loading = false;
   String _message = '';
@@ -88,15 +86,6 @@ class _SettingsPageState extends State<SettingsPage> {
     s.accessId = _accessId.text;
     s.accessSecret = _secret.text;
     s.confirmOpen = _confirmOpen;
-    final statusName = _switches
-        ?.where((w) => w.code == _statusCode)
-        .map((w) => w.name)
-        .firstOrNull;
-    if (statusName != null || _statusCode != s.statusCode) {
-      s.statusName = statusName ?? '';
-    }
-    s.statusCode = _statusCode;
-    s.statusOnIsOpen = _statusOnIsOpen;
     s.updatePrerelease = _updatePre;
     final id = _deviceId.text.trim();
     if (id != s.deviceId) _deviceName = '';
@@ -343,44 +332,6 @@ class _SettingsPageState extends State<SettingsPage> {
                 style: TextStyle(color: Colors.grey.shade400, fontSize: 13),
               ),
               for (final e in _buttons.entries) _buttonCard(e.key, e.value),
-              header('Gate status'),
-              Text(
-                'Select the switch that reports the gate state, for example '
-                '"Mode gates Open/Close". The home screen shows "Gate: open" or "Gate: closed".',
-                style: TextStyle(color: Colors.grey.shade400, fontSize: 13),
-              ),
-              DropdownButtonFormField<String>(
-                initialValue: _statusCode,
-                decoration: const InputDecoration(labelText: 'Status switch'),
-                items: [
-                  const DropdownMenuItem(value: '', child: Text('None')),
-                  for (final w in _switches ?? <TuyaSwitch>[])
-                    DropdownMenuItem(
-                      value: w.code,
-                      child: Text('${w.name} (${w.code})'),
-                    ),
-                  if (_statusCode.isNotEmpty &&
-                      !(_switches ?? []).any((w) => w.code == _statusCode))
-                    DropdownMenuItem(
-                      value: _statusCode,
-                      child: Text(
-                        s.statusName.isEmpty
-                            ? _statusCode
-                            : '${s.statusName} ($_statusCode)',
-                      ),
-                    ),
-                ],
-                onChanged: (v) => setState(() => _statusCode = v ?? ''),
-              ),
-              SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                title: const Text('Switch ON means gate open'),
-                subtitle: const Text('Off: switch ON means gate closed.'),
-                value: _statusOnIsOpen,
-                onChanged: _statusCode.isEmpty
-                    ? null
-                    : (v) => setState(() => _statusOnIsOpen = v),
-              ),
               header('Backup'),
               Text(
                 'Export saves all settings, including the Access Secret. Keep the file private.',
